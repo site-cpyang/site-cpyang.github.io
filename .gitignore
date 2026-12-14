@@ -1,0 +1,11 @@
+# R / RStudio session files
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+
+# Hugo (resources/ is a cache that Hugo regenerates on build)
+.hugo_build.lock
+/resources/
+
+# renv/library and friends are ignored by renv/.gitignore
