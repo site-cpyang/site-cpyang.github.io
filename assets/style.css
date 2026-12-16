@@ -1,8 +1,8 @@
 /* Light by default; dark by system setting or the toggle (data-theme on <html>). */
 :root{
   color-scheme:light;
-  --bg:#fcfcfb; --ink:#17191d; --body:#2c2f36; --muted:#5d6470; --faint:#868c97;
-  --line:#e6e6e2; --staff:#c9cbd0; --chip:#f2f2ef; --chip-line:#e0e0db;
+  --bg:#faf6ee; --ink:#17191d; --body:#2c2f36; --muted:#5d6470; --faint:#868c97;
+  --line:#e9e2d3; --staff:#cfc8ba; --chip:#f3ecdf; --chip-line:#e3dac7;
   --link:#1f4f8f; --accent:#c4385a; --accent-bg:#fbe8ec; --yale:#00356b;
   --gothic:"Manufacturing Consent", "Literata", Georgia, serif;   /* Old English blackletter (one weight): headings and nav */
   --serif:"Literata", Georgia, "Times New Roman", serif;
@@ -116,7 +116,9 @@ html:not(.js) .drawer,html:not(.js) #older{display:block !important}
 .bio p + p{margin-top:1em}
 .bio b{font-weight:600}
 .mini{font:600 14.5px/1.4 var(--sans);color:var(--muted);margin:24px 0 10px}
-.logo{width:18px;height:18px;border-radius:4px;flex:none;object-fit:contain}
+.logo{width:18px;height:18px;border-radius:4px;flex:none;object-fit:contain;mix-blend-mode:multiply}   /* light theme: a logo's white background takes the page colour */
+:root[data-theme=dark] .logo{mix-blend-mode:normal}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .logo{mix-blend-mode:normal}}
 
 /* News */
 .news{list-style:none;padding:0;margin:0}

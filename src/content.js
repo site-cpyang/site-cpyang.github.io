@@ -3,7 +3,7 @@
 
    - Text may contain simple HTML: <b>, <i>, <a href="...">.
    - Links to this site are written from the site root, without a leading slash: "publications/#progress",
-     "uploads/CV_20261215.pdf", "assets/logos/yale.png". The build rewrites them for each page.
+     "uploads/CV_20261216.pdf", "assets/logos/yale.png". The build rewrites them for each page.
    - Dates are "YYYY-MM", or "YYYY" when the month doesn't matter. An `end` of null means "now". */
 export default {
   name: "Chao Péter Yang",
@@ -12,7 +12,7 @@ export default {
   location: "New Haven, CT, United States",
   email: "chaopeter.yang@gmail.com",
   photo: "assets/portrait.jpg",
-  cv: "uploads/CV_20261215.pdf",
+  cv: "uploads/CV_20261216.pdf",
   github: "https://github.com/cpyang123",
   linkedin: "https://www.linkedin.com/in/chao-peter-yang/",
 
@@ -92,15 +92,16 @@ export default {
     {
       id: "motifated", selected: true,
       title: "Getting Motif-ated: Controllable AI Compositions from Injected Motif Prompts",
-      authors: ["Chao Péter Yang", "Cynthia Rudin", "Simon Mak", "Yue Jiang", "Stephen Ni-Hahn"],
+      authors: ["Chao Péter Yang", "Cynthia Rudin", "Yue Jiang", "Simon Mak", "Stephen Ni-Hahn"],
       venue: "NeurIPS 2026",
       venueLong: "Proceedings of the 40th Conference on Neural Information Processing Systems (NeurIPS 2026), Creative AI Track",
       status: "Accepted",
       year: 2026, date: "2026-05",
       theme: "music",
-      links: [],
-      tldr: "Getting Motif-ated extends structured symbolic music generation with controllable composition from injected motif prompts.",
-      abstract: "Getting Motif-ated extends structured symbolic music generation with controllable composition from injected motif prompts. Given a short user-specified motif, the model produces harmonically and melodically coherent compositions that develop the motif across a phrase while preserving the structural guarantees of hierarchical music analysis. The approach combines discrete diffusion with knowledge-based probabilistic modeling, enabling user-steerable generation without sacrificing interpretability or musical cohesion."
+      arxiv: "2609.32788",
+      links: [{ label: "Samples", url: "https://motigen-site.github.io/" }],
+      tldr: "We therefore present MotiGen, a recipe for retrofitting pretrained symbolic music models to use new instruction prompts.",
+      abstract: 'Deep learning has transformed symbolic music generation by borrowing the training paradigms of large language models, with systems such as NotaGen now producing complete, stylistically convincing classical scores from a short prompt. These systems could become powerful creative partners, helping musicians generate endless possibilities. However, current systems expose almost no control handles on the music itself. In principle, control handles could be built into a foundation model trained from scratch, but this is rarely practical without massive amounts of quality annotated data and compute resources. We therefore present MotiGen, a recipe for retrofitting pretrained symbolic music models to use new instruction prompts. MotiGen injects a musical motif as a structured prompt line, reinforces it with a scalar attention bias toward the motif tokens, and learns the association with a two-phase curriculum. First, it learns from focused excerpts cropped around motif occurrences in the training data, then full scores including the motifs. Our experiments show that our model composes with the prompted motif in over 92.3% of generated pieces. Generated pieces using a variety of motifs are included in our sample site: <a href="https://motigen-site.github.io/">https://motigen-site.github.io/</a>.'
     },
     {
       id: "progress", selected: true,
