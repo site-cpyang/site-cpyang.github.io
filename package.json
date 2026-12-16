@@ -1,0 +1,11 @@
+{
+  "name": "site-cpyang",
+  "private": true,
+  "description": "Personal site of Chao Péter Yang, served by GitHub Pages from this branch's root",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "node src/build.js",
+    "serve": "node src/serve.js"
+  }
+}
