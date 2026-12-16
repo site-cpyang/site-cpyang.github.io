@@ -68,8 +68,8 @@ html:not(.js) .drawer,html:not(.js) #older{display:block !important}
 
 /* Home hero */
 .hero{display:grid;grid-template-columns:200px minmax(0,1fr);grid-template-areas:"pic head" "pic rest";column-gap:clamp(24px,4vw,52px);padding:clamp(32px,5vw,60px) 0 clamp(32px,4vw,48px)}
-.pic{grid-area:pic}
-.pic img{width:100%;border-radius:6px}
+.pic{grid-area:pic;align-self:start;position:relative}   /* as tall as the photo, so the cat lines up with it and only the photo answers to hover */
+.pic img{width:100%;border-radius:6px;position:relative;z-index:1}
 .head{grid-area:head}
 .rest{grid-area:rest}
 .hero h1{font:400 clamp(40px,4.6vw,54px)/1.1 var(--gothic)}
@@ -275,3 +275,63 @@ ul.pts b{font-weight:600;color:var(--ink)}
 /* Easter egg (site.js): the Konami code makes it rain cats */
 .cats{position:fixed;inset:0;z-index:50;pointer-events:none;overflow:hidden}
 .cats span{position:absolute;top:-80px;line-height:1;user-select:none;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+
+/* Easter egg: hover the portrait for a second and a half and a calico peeks over its top edge to say hi (markup: PEEK in
+   render.js). The head rises from behind the photo and settles, the paws come to rest on the edge, and while it waits it
+   blinks and tilts its head. Leaving early cancels the delayed transitions; leaving later sends it back down. While it is
+   up it can be clicked (site.js): .away sends it back down, and then the whole cat (.stray, below) jumps out. */
+.peek{position:absolute;left:10%;top:0;width:38%;aspect-ratio:100/86;pointer-events:none}
+.peek svg{position:absolute;left:0;top:0;display:block;width:100%;height:auto;overflow:visible}
+.pk-head{z-index:0;opacity:0;transform:translateY(4%);transition:transform .35s cubic-bezier(.55,0,.75,.25),opacity 0s .35s}
+.pk-paws{z-index:2;opacity:0;transform:translateY(-60%);transition:opacity .15s,transform .2s ease-in}
+.pk-hi{position:absolute;z-index:2;left:88%;top:-84%;padding:1px 9px 3px;font:400 17px/1.2 var(--gothic);color:var(--ink);background:var(--chip);border:1px solid var(--chip-line);border-radius:10px;white-space:nowrap;opacity:0;transform:translateY(6px) scale(.8);transform-origin:0 100%;transition:opacity .15s,transform .15s}
+.pk-hi::after{content:"";position:absolute;left:7px;bottom:-5px;width:8px;height:8px;background:inherit;border:solid var(--chip-line);border-width:0 1px 1px 0;transform:rotate(45deg)}
+.pic:hover .pk-head{opacity:1;transform:translateY(-82%);pointer-events:auto;cursor:pointer;transition:transform .9s cubic-bezier(.2,.8,.25,1.04) 1.5s,opacity 0s 1.5s}
+.pic:hover .pk-paws{opacity:1;transform:translateY(-25%);transition:opacity .3s 1.95s,transform .5s cubic-bezier(.25,.8,.3,1.12) 1.95s}
+.pic:hover .pk-hi{opacity:1;transform:none;transition:opacity .25s 2.35s,transform .45s cubic-bezier(.3,1.4,.5,1) 2.35s}
+.pic:hover .pk-tilt{animation:pk-tilt 2.6s ease-in-out 2.5s infinite alternate}
+.pic.away .peek .pk-head{opacity:0;transform:translateY(4%);pointer-events:none;transition:transform .26s cubic-bezier(.55,0,.8,.3),opacity 0s .26s}
+.pic.away .peek .pk-paws{opacity:0;transform:translateY(-60%);transition:opacity .12s,transform .14s ease-in}
+.pic.away .peek .pk-hi{opacity:0;transition:opacity .1s}
+.pk-tilt{transform-box:view-box;transform-origin:50px 80px}
+.pk-eyes{transform-box:fill-box;transform-origin:center;animation:pk-blink 4.4s infinite}
+@keyframes pk-tilt{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
+@keyframes pk-blink{0%,92%,98%,100%{transform:none}95%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){   /* no movement: the cat fades in and out already up, and keeps still */
+  .pk-head,.pic:hover .pk-head,.pic.away .peek .pk-head{transform:translateY(-82%)}
+  .pk-head,.pic.away .peek .pk-head{transition:opacity .2s}
+  .pic:hover .pk-head{transition:opacity .3s 1.5s}
+  .pk-paws,.pic:hover .pk-paws,.pic.away .peek .pk-paws{transform:translateY(-25%)}
+  .pk-hi,.pic:hover .pk-hi{transform:none}
+  .pic:hover .pk-tilt,.pk-eyes{animation:none}
+}
+@media (max-width:760px){.pk-hi{padding:0 6px 2px;font-size:13px}}
+
+/* Easter egg (site.js): the whole cat jumps out from behind the portrait, walks along the name, hops down to the rule
+   under the contact links, walks to its end and leaps off the page (markup: STRAY in render.js). The layer is as wide as
+   the window and clips the cat at its edge; it stacks over the text but under the photo, so the cat starts out of sight.
+   Poses: walk (each leg pushes back slowly and swings forward lifted, one after another), crouch, leap and fall. */
+.strays{position:absolute;left:0;top:0;z-index:0;width:100%;overflow:hidden;pointer-events:none}
+.stray{position:absolute;left:0;top:0;transform-origin:50% 80%}
+.stray > svg{display:block;width:100%;height:auto;overflow:visible;transform-origin:50% 100%}
+.pk-leg{transform-box:fill-box;transform-origin:50% 6%;transition:transform .16s ease-out}
+.pk-tail{transform-box:view-box;transform-origin:28px 45px;animation:pk-tail 1.4s ease-in-out infinite alternate}
+.stray.walk .pk-leg{animation:pk-gait .28s linear infinite}
+.stray.walk .pk-fore{animation-delay:-.07s}
+.stray.walk .pk-far.pk-hind{animation-delay:-.14s}
+.stray.walk .pk-far.pk-fore{animation-delay:-.21s}
+.stray.walk .pk-body{animation:pk-bob .14s ease-in-out infinite alternate}
+.stray.crouch .pk-fore{transform:rotate(-8deg)}
+.stray.crouch .pk-hind{transform:rotate(14deg)}
+.stray.leap .pk-fore{transform:rotate(-50deg)}
+.stray.leap .pk-hind{transform:rotate(44deg)}
+.stray.fall .pk-fore{transform:rotate(-24deg)}
+.stray.fall .pk-hind{transform:rotate(12deg)}
+@keyframes pk-gait{
+  0%{transform:translateY(0) rotate(-27deg)}
+  62%{transform:translateY(0) rotate(27deg);animation-timing-function:ease-in}
+  81%{transform:translateY(-3px) rotate(0deg);animation-timing-function:ease-out}
+  100%{transform:translateY(0) rotate(-27deg)}
+}
+@keyframes pk-bob{to{transform:translateY(-1.2px)}}
+@keyframes pk-tail{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}

@@ -28,6 +28,47 @@ const FONTS = 'https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@
 const CONE = '<svg class="cone" viewBox="0 0 32 32" aria-hidden="true"><path d="M13 4h6l7.5 22h-21z" fill="#f08a24"/>'
   + '<path d="M10.61 11H21.39L22.41 14H9.59ZM8.23 18H23.77L24.8 21H7.2Z" fill="#fff"/><rect x="3" y="26" width="26" height="3.2" rx="1.2" fill="#d9731a"/></svg>';
 
+// The easter-egg cat, a calico: white, with an orange and a black patch on each side of the face. This is its face
+// (viewBox 0 0 100 86), shared by the peeking cat and the walking one; each copy needs its own clip-path id.
+// .pk-tilt holds the whole face so the peeking cat can tilt its head; .pk-eyes blink.
+const face = id => `<defs><clipPath id="${id}"><ellipse cx="50" cy="53" rx="38" ry="31"/></clipPath></defs><g class="pk-tilt">`
+  + '<g stroke="#2b211b" stroke-width="2.4" stroke-linejoin="round"><path d="M17 42 22 5 45 25Z" fill="#f0a24f"/><path d="M83 42 78 5 55 25Z" fill="#352c27"/></g>'
+  + '<path d="M23.5 31 25.5 13 37 24.5ZM76.5 31 74.5 13 63 24.5Z" fill="#f6b9aa"/>'
+  + `<ellipse cx="50" cy="53" rx="38" ry="31" fill="#fffaf3"/><g clip-path="url(#${id})">`
+  + '<path d="M0 0H45C47 18 46 30 40 36C32 42 18 42 0 46Z" fill="#352c27"/><path d="M55 0C53 22 54 38 59 47C62 60 74 68 100 66V0Z" fill="#f0a24f"/></g>'
+  + '<ellipse cx="50" cy="53" rx="38" ry="31" fill="none" stroke="#2b211b" stroke-width="2.4"/>'
+  + '<g class="pk-eyes"><ellipse cx="36" cy="50" rx="5" ry="6.2" fill="#2b211b"/><ellipse cx="64" cy="50" rx="5" ry="6.2" fill="#2b211b"/>'
+  + '<circle cx="37.8" cy="47.6" r="1.7" fill="#fff"/><circle cx="65.8" cy="47.6" r="1.7" fill="#fff"/></g>'
+  + '<path d="M46 57.5h8l-4 4.2z" fill="#e2777a" stroke="#2b211b" stroke-width="1.2" stroke-linejoin="round"/>'
+  + '<path d="M50 61.7q-2.6 4-6.2 1.4M50 61.7q2.6 4 6.2 1.4" fill="none" stroke="#2b211b" stroke-width="1.6" stroke-linecap="round"/>'
+  + '<path d="M27 58 10 55M27 62 11 64M73 58 90 55M73 62 89 64" stroke="#2b211b" stroke-width="1.1" stroke-linecap="round" opacity=".75"/>'
+  + '<circle cx="26" cy="63" r="4" fill="#f28c7c" opacity=".35"/><circle cx="74" cy="63" r="4" fill="#f28c7c" opacity=".35"/></g>';
+
+// Easter egg: hover the portrait for a second and a half and the cat peeks over its top edge to say hi (CSS: .peek in
+// style.css). The head rises from behind the photo; the paws and the speech bubble sit in front of it. While it is up,
+// a click sends it back down, and then the whole cat (STRAY) jumps out.
+const PEEK = '<span class="peek" aria-hidden="true">'
+  + `<svg class="pk-head" viewBox="0 0 100 86">${face('pkf1')}</svg>`
+  + '<svg class="pk-paws" viewBox="0 0 100 22"><g fill="#fffaf3" stroke="#2b211b" stroke-width="2.2">'
+  + '<rect x="19" y="2" width="23" height="17" rx="8.5"/><rect x="58" y="2" width="23" height="17" rx="8.5"/></g>'
+  + '<path d="M26.5 12.5v5M34.5 12.5v5M65.5 12.5v5M73.5 12.5v5" stroke="#2b211b" stroke-width="1.4" stroke-linecap="round"/></svg>'
+  + '<span class="pk-hi">hi!</span></span>';
+
+// Easter egg: the whole cat, which jumps out of the portrait, walks along the name, hops down to the rule under the
+// contact links, walks to its end and leaps off the page. site.js moves it; it stays hidden until then (.stray in
+// style.css). Side view facing right, legs drawn far pair first; the tail, body and head bob together above the legs.
+const leg = (cls, x, fill) => `<rect class="pk-leg ${cls}" x="${x}" y="48" width="9" height="34" rx="4.5" fill="${fill}"/>`;
+const TAIL = 'M28 45C14 45 8 36 9 23C9.5 16 12.5 12 16 11';
+const STRAY = '<div class="strays" aria-hidden="true" hidden><div class="stray"><svg viewBox="0 0 120 84">'
+  + '<defs><clipPath id="pkb"><ellipse cx="57" cy="50" rx="33" ry="16"/></clipPath></defs>'
+  + `<g stroke="#2b211b" stroke-width="2.2">${leg('pk-hind pk-far', 33, '#e6ddd0')}${leg('pk-fore pk-far', 79, '#e6ddd0')}${leg('pk-hind', 26, '#fffaf3')}${leg('pk-fore', 72, '#fffaf3')}</g>`
+  + `<g class="pk-body"><g class="pk-tail" fill="none" stroke-linecap="round"><path d="${TAIL}" stroke="#2b211b" stroke-width="8.4"/><path d="${TAIL}" stroke="#f0a24f" stroke-width="4.4"/></g>`
+  + '<ellipse cx="57" cy="50" rx="33" ry="16" fill="#fffaf3"/>'
+  + '<g clip-path="url(#pkb)"><path d="M18 28H41C44 40 40 54 18 62Z" fill="#352c27"/><path d="M46 30H84V40C76 46 63 47 53 44C48 41 46 36 46 30Z" fill="#f0a24f"/></g>'
+  + '<ellipse cx="57" cy="50" rx="33" ry="16" fill="none" stroke="#2b211b" stroke-width="2.4"/>'
+  + `<svg x="64" y="2" width="52" height="44.72" viewBox="0 0 100 86">${face('pkf2')}</svg></g>`
+  + '</svg></div></div>';
+
 /* ---- Paper drawings: small schematics with no text inside; the caption explains ---- */
 const staff = (y0, gap) => [0, 1, 2, 3, 4].map(i => `<path class="st" d="M4 ${y0 - i * gap}H176"/>`).join('');
 const head = (x, y, cls = 'n') => `<ellipse class="${cls}" cx="${x}" cy="${y}" rx="4.7" ry="3.4" transform="rotate(-20 ${x} ${y})"/>`;
@@ -218,7 +259,7 @@ export function render(S, { updated, year, v }) {
 
   const bodies = {
     home: () => `<section class="hero" id="top">
-      <div class="pic"><img src="${S.photo}" alt="Portrait of ${esc(S.name)}" width="640" height="850" fetchpriority="high"></div>
+      <div class="pic"><img src="${S.photo}" alt="Portrait of ${esc(S.name)}" width="640" height="850" fetchpriority="high">${PEEK}</div>
       <div class="head">
         <h1>${S.name}</h1>
         <div class="meta">
@@ -232,6 +273,7 @@ export function render(S, { updated, year, v }) {
         ${scoreBlock}
       </div>
     </section>
+    ${STRAY}
     ${sec('about', 'About', `<div class="bio">${S.bio.map(p => `<p>${p}</p>`).join('')}</div>
       <h3 class="mini">Research interests</h3>
       <ul class="tags">${S.interests.map(i => `<li>${i}</li>`).join('')}</ul>`)}

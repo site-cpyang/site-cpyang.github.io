@@ -211,4 +211,128 @@
     });
     Promise.all(falls).finally(() => { sky.remove(); raining = false; });
   }
+
+  // Easter egg: while the cat peeks over the portrait (hover it for 1.5 s; style.css), click the cat or the photo. It
+  // ducks back behind the photo, then the whole cat jumps out, walks along the name, hops down to the rule under the
+  // contact links, walks to its end and leaps off the page. That cat is drawn in the page, hidden (.strays; render.js).
+  // With reduced motion it only shows up, on the name and then on the rule, for a moment each.
+  const pic = document.querySelector('.pic'), strays = document.querySelector('.strays');
+  if (pic && strays) {
+    const img = pic.querySelector('img'), head = pic.querySelector('.pk-head');
+    const peeking = () => {
+      const h = head.getBoundingClientRect(), i = img.getBoundingClientRect();
+      return +getComputedStyle(head).opacity > .5 && i.top - h.top > h.height * .45;
+    };
+    let busy = false;
+    const release = () => {
+      if (busy || !peeking()) return;
+      busy = true;
+      pic.classList.add('away');                       // the peeking cat ducks
+      stray().catch(() => {}).finally(() => {
+        strays.hidden = true;
+        strays.querySelectorAll('.stray, .stray > svg').forEach(el => el.getAnimations().forEach(a => a.cancel()));
+        busy = false;
+        const back = () => pic.classList.remove('away');   // it may peek again once the pointer has left the photo
+        if (pic.matches(':hover')) pic.addEventListener('pointerleave', back, { once: true }); else back();
+      });
+    };
+    img.addEventListener('click', release);
+    head.addEventListener('click', release);
+  }
+
+  async function stray() {
+    const cat = strays.firstElementChild, art = cat.firstElementChild, img = pic.querySelector('img');
+    const h1 = document.querySelector('.hero h1'), rule = document.querySelector('.hero .rule');
+    const range = document.createRange();
+    range.selectNodeContents(h1);
+    const rects = [...range.getClientRects()].filter(r => r.width > 0);
+    if (!rects.length) return;
+    const sx = scrollX, sy = scrollY, cs = getComputedStyle(h1), fs = parseFloat(cs.fontSize);
+    // Walk on the name's first line, level with the tops of its tallest letters (the canvas measures where they reach)
+    const line = rects.filter(r => Math.abs(r.top - rects[0].top) < fs / 2);
+    const nameL = Math.min(...line.map(r => r.left)) + sx, nameR = Math.max(...line.map(r => r.right)) + sx;
+    const pen = document.createElement('canvas').getContext('2d');
+    pen.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const m = pen.measureText(h1.textContent.trim()), ink = m.fontBoundingBoxAscent - m.actualBoundingBoxAscent;
+    const w = Math.round(Math.max(38, Math.min(78, fs * 1.4))), h = w * .7;   // the drawing is 120 x 84
+    const speed = w * 1.45, g = w * 16;                                      // walking pace (px/s) and gravity (px/s²)
+    const photo = img.getBoundingClientRect(), spot = pic.querySelector('.peek').getBoundingClientRect();
+    const roof = barEl.getBoundingClientRect().bottom + sy + h * .2;         // jumps stay under the sticky bar
+
+    // The stops: behind the photo where the head was (A), along the name (B to C), along the rule (D to E) if it
+    // reaches past the name, and just past the window's right edge (F). Points are the cat's top left, page coordinates.
+    const A = { x: spot.left + sx + (spot.width - w) / 2, y: photo.top + sy + 4 };
+    const nameY = rects[0].top + sy + (ink >= 0 ? ink : fs * .2) - h + 1;
+    const B = { x: nameL + w * .05, y: nameY }, C = { x: Math.max(nameL + w * .05, nameR - w * .95), y: nameY };
+    let D = null, E = null;
+    if (rule) {
+      const r = rule.getBoundingClientRect(), end = r.right + sx - w * .95;
+      // The contact links sit just above the rule, where the cat would cover them: it lands past their last word
+      let clear = 0;
+      const words = document.createTreeWalker(document.querySelector('.hero .meta'), NodeFilter.SHOW_TEXT);
+      for (let n; (n = words.nextNode());) {
+        const q = document.createRange();
+        q.selectNodeContents(n);
+        for (const b of q.getClientRects()) if (b.width > 1 && b.bottom > r.top - h && b.top < r.top) clear = Math.max(clear, b.right + sx + w * .1);
+      }
+      if (end > C.x + w * .5) {
+        E = { x: end, y: r.top + sy - h + 1.5 };
+        D = { x: Math.min(end, Math.max(C.x + Math.min(w * 1.2, (end - C.x) * .4), clear)), y: E.y };   // and short enough to walk a bit
+      }
+    }
+    const last = E || C, F = { x: sx + document.documentElement.clientWidth + 4, y: last.y + h * 1.3 };
+
+    const at = (x, y, a = 0) => ({ transform: `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${a.toFixed(2)}deg)` });
+    const play = (el, frames, ms, easing = 'linear') => el.animate(frames, { duration: ms, easing, fill: 'forwards' }).finished;
+    const pause = ms => cat.animate([], { duration: ms }).finished;   // a timer on the animations' clock
+    const pose = p => { cat.className = p ? `stray ${p}` : 'stray'; };
+    // A jump from P to Q along the parabola that peaks at height top, timed by gravity, the cat tilting along it:
+    // crouch, stretch on the way up, reach down past the top, squash on landing.
+    const jump = async (P, Q, top, land = true) => {
+      top = Math.min(top, P.y, Q.y);
+      const p = Math.sqrt(P.y - top), s = p + Math.sqrt(Q.y - top), dx = Q.x - P.x;
+      const ms = 1000 * (Math.sqrt(2 * (P.y - top) / g) + Math.sqrt(2 * (Q.y - top) / g)) || 300;
+      const path = Array.from({ length: 31 }, (_, i) => {
+        const t = i / 30, tilt = Math.atan2(2 * s * (s * t - p), Math.abs(dx) || 1) * 180 / Math.PI * .55;
+        return at(P.x + dx * t, P.y - 2 * p * s * t + s * s * t * t, Math.max(-30, Math.min(30, tilt)));
+      });
+      pose('crouch');
+      await play(art, [{ transform: 'none' }, { transform: 'scale(1.06,.84)' }], 150, 'ease-out');
+      pose('leap');
+      play(art, [{ transform: 'scale(1.06,.84)' }, { transform: 'scale(.93,1.09)', offset: .18 }, { transform: 'none', offset: .5 },
+        { transform: 'scale(.97,1.03)', offset: .9 }, { transform: 'none' }], ms);
+      pause(ms * p / s).then(() => pose('fall'), () => {});
+      await play(cat, path, ms);
+      if (!land) return;
+      pose('');
+      await play(art, [{ transform: 'none' }, { transform: 'scale(1.1,.82)', offset: .3 }, { transform: 'scale(.97,1.04)', offset: .7 }, { transform: 'none' }], 280, 'ease-out');
+    };
+    const walk = async (P, Q) => {
+      if (Q.x - P.x < 4) return;
+      pose('walk');
+      await play(cat, [at(P.x, P.y), at(Q.x, Q.y)], (Q.x - P.x) / speed * 1000);
+      pose('');
+    };
+
+    strays.style.height = Math.ceil(Math.max(photo.bottom + sy, last.y, F.y) + h * 2) + 'px';
+    cat.style.width = w + 'px';
+    cat.style.transform = at(A.x, A.y).transform;
+    pose('');
+    strays.hidden = false;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      for (const P of D ? [{ x: (B.x + C.x) / 2, y: B.y }, { x: (D.x + E.x) / 2, y: E.y }] : [{ x: (B.x + C.x) / 2, y: B.y }]) {
+        const still = at(P.x, P.y);
+        await play(cat, [{ ...still, opacity: 0 }, { ...still, opacity: 1, offset: .15 }, { ...still, opacity: 1, offset: .85 }, { ...still, opacity: 0 }], 1800);
+      }
+      return;
+    }
+    await pause(200);                                                         // the head is ducking
+    await jump(A, B, Math.max(roof, Math.min(B.y - h * .8, photo.top + sy - h * .6)));
+    await walk(B, C);
+    if (D) {
+      await jump(C, D, Math.max(roof, C.y - h * .35));
+      await walk(D, E);
+    }
+    await jump(last, F, Math.max(roof, last.y - h * .9), false);
+  }
 })();
