@@ -197,7 +197,6 @@ ul.pts{margin:6px 0 0;padding-left:18px;font-size:16px;line-height:1.55;color:va
 ul.pts li::marker{color:var(--faint)}
 ul.pts b{font-weight:600;color:var(--ink)}
 .deg{font-size:16.5px;color:var(--body);margin-top:2px}
-.deg .gpa{color:var(--muted)}
 .adv{font:400 14.5px/1.5 var(--sans);color:var(--muted);margin-top:4px}
 .role + .adv{margin-top:1px}
 .adv b{font-weight:600;color:var(--ink)}
@@ -308,12 +307,19 @@ ul.pts b{font-weight:600;color:var(--ink)}
 @media (max-width:760px){.pk-hi{padding:0 6px 2px;font-size:13px}}
 
 /* Easter egg (site.js): the whole cat jumps out from behind the portrait, walks along the name, hops down to the rule
-   under the contact links, walks to its end and leaps off the page (markup: STRAY in render.js). The layer is as wide as
-   the window and clips the cat at its edge; it stacks over the text but under the photo, so the cat starts out of sight.
-   Poses: walk (each leg pushes back slowly and swings forward lifted, one after another), crouch, leap and fall. */
+   under the contact links, sniffs the LinkedIn link and settles on the rule to groom (markup: STRAY in render.js). The
+   layer is as wide as the window and clips the cat at its edge; it stacks over the text but under the photo, so the cat
+   starts out of sight. Standing poses: walk (each leg pushes back slowly and swings forward lifted, one after another),
+   crouch, leap, fall and sniff; .left turns it round. .sit sits it down to lick a paw (.lick) or scratch behind an ear
+   (.scratch); .roll lays it on its back to wriggle. While it lounges (.idle) it can be petted (.pet) and clicked. */
 .strays{position:absolute;left:0;top:0;z-index:0;width:100%;overflow:hidden;pointer-events:none}
 .stray{position:absolute;left:0;top:0;transform-origin:50% 80%}
-.stray > svg{display:block;width:100%;height:auto;overflow:visible;transform-origin:50% 100%}
+.stray.idle{pointer-events:auto;cursor:pointer}
+.pk-turn{transition:transform .26s ease-in-out}
+.stray.left .pk-turn{transform:scaleX(-1)}
+.pk-turn > svg{display:block;width:100%;height:auto;overflow:visible;transform-origin:50% 100%}
+.pk-sit,.pk-roll,.stray.sit .pk-stand,.stray.roll .pk-stand{display:none}
+.stray.sit .pk-sit,.stray.roll .pk-roll{display:inline}
 .pk-leg{transform-box:fill-box;transform-origin:50% 6%;transition:transform .16s ease-out}
 .pk-tail{transform-box:view-box;transform-origin:28px 45px;animation:pk-tail 1.4s ease-in-out infinite alternate}
 .stray.walk .pk-leg{animation:pk-gait .28s linear infinite}
@@ -335,3 +341,112 @@ ul.pts b{font-weight:600;color:var(--ink)}
 }
 @keyframes pk-bob{to{transform:translateY(-1.2px)}}
 @keyframes pk-tail{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
+
+/* Sniffing: it leans in and pokes its nose forward in two bursts */
+.pk-body{transform-box:view-box;transform-origin:80px 52px}
+.pk-nod{transform-box:view-box;transform-origin:84px 44px}
+.stray.sniff .pk-body{animation:pk-lean 1.9s ease-in-out}
+.stray.sniff .pk-nod{animation:pk-sniff 1.9s ease-in-out}
+@keyframes pk-lean{0%,100%{transform:none}15%,85%{transform:rotate(3deg)}}
+@keyframes pk-sniff{
+  0%,100%{transform:none}
+  14%,46%,58%,86%{transform:translate(3px,2.5px) rotate(8deg)}
+  20%,30%,40%,64%,74%{transform:translate(5px,2.6px) rotate(8deg)}
+  25%,35%,69%,79%{transform:translate(3.4px,2.6px) rotate(9deg)}
+  52%{transform:translate(2.5px,1.2px) rotate(4deg)}
+}
+
+/* Sitting: the tail sways on the ground. Licking: the paw comes up under the chin, the tongue laps it four times, the paw
+   washes over the face twice (eyes shut) and goes down. Scratching: a hind leg unfolds up behind the ear and scratches
+   fast, the head tilted into it and eyes shut, then a little shake. */
+.pk-stail{transform-box:view-box;transform-origin:31px 79px;animation:pk-stail 2.2s ease-in-out infinite alternate}
+.pk-shead,.pk-slick{transform-box:view-box;transform-origin:72px 37px}
+.pk-fleg{transform-box:view-box;transform-origin:71.5px 52px}
+.pk-hleg,.pk-hscr{transform-box:view-box;transform-origin:41.75px 58.6px}
+.pk-tongue{transform-box:fill-box;transform-origin:50% 0}
+.pk-pad,.pk-hleg,.pk-tongue,.pk-joy{opacity:0}
+.stray.lick .pk-fleg{animation:pk-lick-leg 3.2s ease-in-out}
+.stray.lick .pk-pad{animation:pk-lick-pad 3.2s linear}
+.stray.lick .pk-shead,.stray.lick .pk-slick{animation:pk-lick-head 3.2s ease-in-out}
+.stray.lick .pk-tongue{animation:pk-lick-tongue 3.2s ease-in-out}
+.stray.lick .pk-look{animation:pk-wash-look 3.2s linear}
+.stray.lick .pk-joy{animation:pk-wash-joy 3.2s linear}
+.stray.scratch .pk-hleg{animation:pk-scr-leg 2.6s ease-in-out}
+.stray.scratch .pk-hscr{animation:pk-scr .1s ease-in-out .36s 18 alternate}
+.stray.scratch .pk-hpaw{animation:pk-scr-paw 2.6s linear}
+.stray.scratch .pk-shead{animation:pk-scr-head 2.6s ease-in-out}
+.stray.scratch .pk-look{animation:pk-scr-look 2.6s linear}
+.stray.scratch .pk-joy{animation:pk-scr-joy 2.6s linear}
+@keyframes pk-stail{from{transform:rotate(-4deg)}to{transform:rotate(5deg)}}
+@keyframes pk-lick-leg{
+  0%,100%{transform:none}
+  5%,91.5%{transform:rotate(-95deg) scaleY(.45)}
+  10%,21.25%,32.5%,43.75%,55%,83%{transform:rotate(-161deg) scaleY(.6)}
+  15.6%,26.9%,38.1%,49.4%{transform:rotate(-165deg) scaleY(.6)}
+  62%,76%{transform:rotate(-192deg) scaleY(.72)}
+  69%{transform:rotate(-163deg) scaleY(.62)}
+}
+@keyframes pk-lick-pad{0%,4%,96%,100%{opacity:0}8%,92%{opacity:1}}
+@keyframes pk-lick-head{
+  0%,100%{transform:none}
+  10%,21.25%,32.5%,43.75%,55%{transform:rotate(7deg)}
+  15.6%,26.9%,38.1%,49.4%{transform:rotate(10deg)}
+  62%,76%{transform:rotate(12deg)}
+  69%,83%{transform:rotate(6deg)}
+}
+@keyframes pk-lick-tongue{
+  0%,10%,55%,100%{opacity:0;transform:scaleY(0)}
+  10.5%,54.5%{opacity:1;transform:scaleY(.15)}
+  21.25%,32.5%,43.75%{opacity:1;transform:scaleY(.2)}
+  15.6%,26.9%,38.1%,49.4%{opacity:1;transform:scaleY(1)}
+}
+@keyframes pk-wash-look{0%,55%,83%,100%{opacity:1}56%,82%{opacity:0}}
+@keyframes pk-wash-joy{0%,55%,83%,100%{opacity:0}56%,82%{opacity:1}}
+@keyframes pk-scr-leg{
+  0%{opacity:0;transform:rotate(-37deg) scaleY(.62)}
+  2%,96%{opacity:1}
+  7%,91%{transform:rotate(-100deg) scaleY(.5)}
+  13%,85%{transform:rotate(-160deg) scaleY(1)}
+  97%{opacity:1;transform:rotate(-37deg) scaleY(.62)}
+  98%,100%{opacity:0;transform:rotate(-37deg) scaleY(.62)}
+}
+@keyframes pk-scr{from{transform:none}to{transform:rotate(12deg)}}
+@keyframes pk-scr-paw{0%,1%,98%,100%{opacity:1}2%,97%{opacity:0}}
+@keyframes pk-scr-head{0%,100%{transform:none}13%,84%{transform:rotate(-16deg)}91%{transform:rotate(6deg)}96%{transform:rotate(-3deg)}}
+@keyframes pk-scr-look{0%,12%,85%,100%{opacity:1}13%,84%{opacity:0}}
+@keyframes pk-scr-joy{0%,12%,85%,100%{opacity:0}13%,84%{opacity:1}}
+
+/* On its back: it rocks from side to side, pedalling its paws in the air, its upside-down head turning */
+.pk-rock{transform-box:view-box;transform-origin:56px 81px}
+.pk-rhead{transform-box:view-box;transform-origin:94px 58.64px;transform:rotate(180deg)}
+.pk-rtail{transform-box:view-box;transform-origin:27px 72px}
+.pk-rleg{transform-box:fill-box;transform-origin:50% 90%}
+.pk-rh1,.pk-rh2{transform:rotate(-10deg)}
+.pk-rf1,.pk-rf2{transform:rotate(14deg)}
+.stray.roll .pk-rock{animation:pk-rock 2.4s ease-in-out infinite}
+.stray.roll .pk-rhead{animation:pk-rhead 2.4s ease-in-out infinite}
+.stray.roll .pk-rtail{animation:pk-rtail .9s ease-in-out infinite alternate}
+.stray.roll .pk-rh1,.stray.roll .pk-rh2{animation:pk-kick-h .5s ease-in-out infinite alternate}
+.stray.roll .pk-rf1,.stray.roll .pk-rf2{animation:pk-kick-f .5s ease-in-out infinite alternate}
+.stray.roll .pk-rh2,.stray.roll .pk-rf1{animation-delay:-.25s}
+@keyframes pk-rock{0%,100%{transform:none}25%{transform:rotate(-9deg)}75%{transform:rotate(5deg)}}
+@keyframes pk-rhead{0%,100%{transform:rotate(180deg)}25%{transform:rotate(170deg)}75%{transform:rotate(192deg)}}
+@keyframes pk-rtail{from{transform:rotate(-8deg)}to{transform:rotate(10deg)}}
+@keyframes pk-kick-h{from{transform:rotate(-26deg)}to{transform:rotate(6deg)}}
+@keyframes pk-kick-f{from{transform:rotate(30deg)}to{transform:rotate(-2deg)}}
+
+/* Petted: eyes shut happily, the head rubs against the hand (once it is done grooming), and it purrs (site.js adds the
+   hearts). The bubble also says what it is sniffing. */
+.pk-look,.pk-joy{transition:opacity .12s}
+.stray.pet .pk-look{animation:none;opacity:0}
+.stray.pet .pk-joy{animation:none;opacity:1}
+.stray.pet.sit:not(.lick):not(.scratch) .pk-shead{animation:pk-rub 1.6s ease-in-out infinite}
+@keyframes pk-rub{0%,100%{transform:none}30%{transform:rotate(-7deg)}70%{transform:rotate(5deg)}}
+.pk-say{position:absolute;left:66%;bottom:calc(100% + 2px);padding:0 8px 2px;font:400 15px/1.25 var(--gothic);color:var(--ink);background:var(--chip);border:1px solid var(--chip-line);border-radius:9px;white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(4px) scale(.8);transform-origin:0 100%;transition:opacity .15s,transform .15s}
+.pk-say::after{content:"";position:absolute;left:7px;bottom:-5px;width:8px;height:8px;background:inherit;border:solid var(--chip-line);border-width:0 1px 1px 0;transform:rotate(45deg)}
+.stray.talk .pk-say{opacity:1;transform:none;transition:opacity .2s,transform .35s cubic-bezier(.3,1.4,.5,1)}
+.stray.left .pk-say{left:40%}                  /* over its back, clear of the text above the links */
+.stray.roll .pk-say{left:80%;bottom:72%}
+.pk-heart{position:absolute;width:11px;height:10px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 20'%3E%3Cpath d='M11 18.6S1.6 12.6 1.6 6.4C1.6 3.4 3.9 1.4 6.4 1.4c2 0 3.6 1.3 4.6 2.9 1-1.6 2.6-2.9 4.6-2.9 2.5 0 4.8 2 4.8 5 0 6.2-9.4 12.2-9.4 12.2z' fill='%23e2777a' stroke='%232b211b' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+@media (max-width:760px){.pk-say{padding:0 6px 1px;font-size:12px}.pk-heart{width:8px;height:7px}}
+@media (prefers-reduced-motion:reduce){.pk-tail,.pk-stail{animation:none}.pk-turn,.pk-look,.pk-joy{transition:none}.pk-say,.stray.talk .pk-say{transform:none}}

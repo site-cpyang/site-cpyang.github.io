@@ -59,8 +59,9 @@ export default {
   /* News, newest first: concrete milestones only (acceptances, awards, positions). Preprints, reviewing and
      teaching live on the Publications and Experience pages. The home page shows the first `newsShown` items and
      puts any others behind a button. An item with an `end` date shows as a span of years, e.g. 2021–2024. */
-  newsShown: 8,
+  newsShown: 9,
   news: [
+    { date: "2026-12", text: '<a href="publications/#stepsafe">StepSafe</a> accepted to ICLR 2027.' },
     { date: "2026-09", text: "Started the Research M.S. in Computer Science at Yale, advised by Prof. Rex Ying and Prof. Arman Cohan, on a full scholarship and stipend." },
     { date: "2026", text: '<a href="publications/#motifated"><i>Getting Motif-ated</i></a> accepted to the NeurIPS 2026 Creative AI Track.' },
     { date: "2025-12", text: '<a href="projects/#clearpath">ClearPath Agent</a> received Duke’s Outstanding Capstone Award, one of two projects selected.' },
@@ -123,8 +124,8 @@ export default {
       title: "StepSafe: Learning Timely Intervention with Context-Aware Safety Reasoning",
       authors: ["Siyi Gu", "Kunhan Gao", "Chao Péter Yang", "Sukanta Ganguly", "Rex Ying", "Arman Cohan"],
       venue: "ICLR 2027",
-      venueLong: "arXiv preprint arXiv:2610.20960. Submitted to the International Conference on Learning Representations (ICLR 2027)",
-      status: "Under review",
+      venueLong: "The Fifteenth International Conference on Learning Representations (ICLR 2027)",
+      status: "Accepted",
       year: 2026, date: "2026-10",
       theme: "agents",
       arxiv: "2610.20960",
@@ -332,7 +333,7 @@ export default {
       honors: [{ title: "Full Scholarship + Stipend", date: "Sep 2026" }, { title: "GRE 340/340" }]
     },
     {
-      id: "duke", logo: "assets/logos/duke.png", school: "Duke University", degree: "M.S. in Data Science", gpa: "3.98/4.0",
+      id: "duke", logo: "assets/logos/duke.png", school: "Duke University", degree: "M.S. in Data Science",
       start: 2024, end: 2026, url: "https://datascience.duke.edu/",
       advisors: "Prof. Cynthia Rudin, Prof. Stephen Ni-Hahn, and Prof. Brandon Fain",
       honors: [
@@ -342,7 +343,7 @@ export default {
       ]
     },
     {
-      id: "umich", logo: "assets/logos/umich.png", school: "University of Michigan – Ann Arbor", degree: "B.S. (Hon.) in Data Science and Mathematics, Minor in Music", gpa: "3.65/4.0",
+      id: "umich", logo: "assets/logos/umich.png", school: "University of Michigan – Ann Arbor", degree: "B.S. (Hon.) in Data Science and Mathematics, Minor in Music",
       start: 2018, end: 2021, url: "https://umich.edu/",
       advisors: "Prof. Edward Ionides and Prof. Daniel Forger",
       honors: [{ title: "Highest Honors in Data Science", date: "May 2021", detail: "One of two awarded in the department; University Honors (2019, 2021)" }]
