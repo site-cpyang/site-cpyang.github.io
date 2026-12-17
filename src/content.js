@@ -434,7 +434,7 @@ export default {
 
   /* Hobbies page. While `underConstruction` is true, a banner under the title says the page is still being built.
      Each group gets a margin label; each item a name and an optional note (HTML allowed).
-     STARTER, taken from the hobbies, awards and activities in the older CVs in uploads/. */
+     STARTER, taken from the hobbies, awards and activities listed in older CVs. */
   hobbies: {
     underConstruction: true,
     groups: [

@@ -350,13 +350,14 @@ export function render(S, { updated, year, v }) {
     sameAs: [S.github, S.linkedin]
   };
 
-  // path: where the page lives (null for 404.html, which is served at any address)
+  // path: where the page lives (null for 404.html, which is served at any address).
+  // 404.html sends a missing PDF under /uploads/ (an old CV's address: only the current CV is kept) to the current CV.
   const page = (id, body, [title, desc], path) => `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)}</title>
+${path === null ? `<script>var p=location.pathname;if(/^\\/uploads\\/[^/]+\\.pdf$/i.test(p)&&p!=="/${S.cv}")location.replace("/${S.cv}")</script>\n` : ''}<title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 ${path === null ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${S.url}${path}">`}
 <meta property="og:type" content="website">
