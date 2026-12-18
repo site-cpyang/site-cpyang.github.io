@@ -22,7 +22,7 @@ export default {
   // The lines under the name on the home page
   headline: [
     'Research M.S. student in Computer Science, <a href="https://cpsc.yale.edu/">Yale University</a>',
-    'Advised by Prof. Rex Ying and Prof. Arman Cohan',
+    'Advised by Prof.\u00a0Rex Ying and Prof.\u00a0Arman Cohan',
     'Member of the <a href="https://graph-and-geometric-learning.github.io/people">Graph and Geometric Learning Lab</a>',
     'Also with the <a href="https://users.cs.duke.edu/~cynthia/lab.html">Duke Interpretable Machine Learning Lab</a>'
   ],
@@ -31,10 +31,10 @@ export default {
   affiliation: { name: "Yale University", url: "https://www.yale.edu/" },
   alumniOf: [{ name: "Duke University", url: "https://duke.edu/" }, { name: "University of Michigan", url: "https://umich.edu/" }],
 
-  statement: "My research focuses on LLM alignment, agentic systems, and structure-aware generative modeling. I build preference-aligned language models, reliable multi-agent systems, and symbolic music generation models, and aim to bridge theory and practice to create both scientific and real-world impact.",
+  statement: "My research focuses on LLM alignment, agentic systems, and structure-aware generative modeling. I build preference-aligned language models, reliable <span class='nw'>multi-agent</span> systems, and symbolic music generation models, and aim to bridge theory and practice to create both scientific and real-world impact.",
 
   bio: [
-    "Chao Péter Yang is a machine learning researcher working on LLM alignment, agentic systems, and structure-aware generative modeling. He is a Research M.S. student in Computer Science at Yale University, advised by <b>Prof. Rex Ying</b> and <b>Prof. Arman Cohan</b>, and holds an M.S. in Data Science from Duke University, where he was advised by <b>Prof. Cynthia Rudin</b>, <b>Prof. Stephen Ni-Hahn</b>, and <b>Prof. Brandon Fain</b>. He is a first author at <b>NeurIPS 2025</b> for ProGress, a structured symbolic music generator combining discrete diffusion with hierarchical music analysis, and at <b>NeurIPS 2026</b> for Getting Motif-ated, which composes from injected motif prompts. His recent work audits and mitigates sycophancy and agreement bias in preference-aligned language models.",
+    "Chao Péter Yang is a machine learning researcher working on LLM alignment, agentic systems, and structure-aware generative modeling. He is a Research M.S. student in Computer Science at Yale University, advised by <b>Prof.\u00a0Rex Ying</b> and <b>Prof.\u00a0Arman Cohan</b>, and holds an M.S. in Data Science from Duke University, where he was advised by <b>Prof.\u00a0Cynthia Rudin</b>, <b>Prof.\u00a0Stephen Ni-Hahn</b>, and <b>Prof.\u00a0Brandon Fain</b>. He is a first author at <b>NeurIPS 2025</b> for ProGress, a structured symbolic music generator combining discrete diffusion with hierarchical music analysis, and at <b>NeurIPS 2026</b> for Getting Motif-ated, which composes from injected motif prompts. His recent work audits and mitigates sycophancy and agreement bias in preference-aligned language models.",
     "Previously, he was a Data Scientist Intern at <b>Amazon Robotics</b>, where he built an AI agent for warehouse root-cause investigation, and spent three years deploying production ML in financial analytics at Curinos, Inc., most recently as a Senior Data Science Analyst. He graduated with Highest Honors in Data Science from the University of Michigan and has served as a reviewer for NeurIPS, KDD, and ACM FAccT."
   ],
 
@@ -62,14 +62,14 @@ export default {
   newsShown: 9,
   news: [
     { date: "2026-12", text: '<a href="publications/#stepsafe">StepSafe</a> accepted to ICLR 2027.' },
-    { date: "2026-09", text: "Started the Research M.S. in Computer Science at Yale, advised by Prof. Rex Ying and Prof. Arman Cohan, on a full scholarship and stipend." },
+    { date: "2026-09", text: "Started the Research M.S. in Computer Science at Yale, advised by Prof.\u00a0Rex Ying and Prof.\u00a0Arman Cohan, on a full scholarship and stipend." },
     { date: "2026", text: '<a href="publications/#motifated"><i>Getting Motif-ated</i></a> accepted to the NeurIPS 2026 Creative AI Track.' },
     { date: "2025-12", text: '<a href="projects/#clearpath">ClearPath Agent</a> received Duke’s Outstanding Capstone Award, one of two projects selected.' },
     { date: "2025", text: '<a href="publications/#progress">ProGress</a> (co-first author) accepted to the NeurIPS 2025 Creative AI Track.' },
     { date: "2025-05", text: 'Joined <a href="experience/#amazon">Amazon Robotics</a> as a Data Scientist Intern and built an AI agent that cut average warehouse troubleshooting time from several days to 2.5 minutes.' },
     { date: "2025-05", text: "Received the Dean’s Research Award at Duke." },
-    { date: "2021-08", end: "2024-06", text: 'Data Science Analyst at <a href="experience/#curinos">Curinos, Inc.</a>, promoted to Senior Data Science Analyst; built price-elasticity models for major US banks.' },
-    { date: "2021-05", text: 'Graduated with Highest Honors in Data Science and Mathematics from the <a href="education/#umich">University of Michigan</a>.' }
+    { date: "2021-08", end: "2024-06", text: 'Data Science Analyst at <a href="experience/#curinos">Curinos, Inc.</a>, promoted to Senior Data Science Analyst; built <span class="nw">price-elasticity</span> models for major US banks.' },
+    { date: "2021-05", text: 'Graduated with Highest Honors in Data Science and Mathematics from the <a class="nw" href="education/#umich">University of Michigan</a>.' }
   ],
 
   /* Publications. `selected: true` puts a paper on the home page, in the order listed here.
@@ -190,7 +190,7 @@ export default {
       kind: "research",
       id: "duke-cs", logo: "assets/logos/duke.png", org: "Duke University", unit: "Department of Computer Science", url: "https://cs.duke.edu/",
       location: "Durham, NC",
-      advisors: "Prof. Brandon Fain",
+      advisors: "Prof.\u00a0Brandon Fain",
       roles: [{
         title: "Research Assistant", start: "2025-08", end: null,
         bullets: [
@@ -204,7 +204,7 @@ export default {
       kind: "research",
       id: "duke-iml", logo: "assets/logos/duke.png", org: "Duke University", unit: "Interpretable Machine Learning Lab", url: "https://users.cs.duke.edu/~cynthia/",
       location: "Durham, NC",
-      advisors: "Prof. Cynthia Rudin and Prof. Stephen Ni-Hahn",
+      advisors: "Prof.\u00a0Cynthia Rudin and Prof.\u00a0Stephen Ni-Hahn",
       roles: [{
         title: "Research Assistant", start: "2024-08", end: null,
         bullets: [
@@ -218,7 +218,7 @@ export default {
       kind: "research",
       id: "umich-research", logo: "assets/logos/umich.png", org: "University of Michigan – Ann Arbor", unit: "Honors research", url: "https://umich.edu/",
       location: "Ann Arbor, MI",
-      advisors: "Prof. Edward Ionides and Prof. Daniel Forger",
+      advisors: "Prof.\u00a0Edward Ionides and Prof.\u00a0Daniel Forger",
       roles: [{
         title: "Honors Student Researcher", start: "2020-05", end: "2021-04",
         bullets: [
@@ -232,15 +232,15 @@ export default {
       kind: "teaching",
       id: "yale-tf", logo: "assets/logos/yale.png", org: "Yale University", unit: "Department of Computer Science", url: "https://cpsc.yale.edu/",
       location: "New Haven, CT",
-      instructor: "Prof. Xiuye ‘Sue’ Chen",
+      instructor: "Prof.\u00a0Xiuye ‘Sue’ Chen",
       roles: [{
         title: "Head Teaching Fellow, CPSC 1710: Introduction to AI Applications", start: "2026-09", end: "2026-12", when: "Fall 2026",
         bullets: [
-          "Served as Head Teaching Fellow, coordinating the teaching team and serving as the main point of contact between Prof. Chen and the teaching staff on grading, office hours, and final exam arrangements.",
+          "Served as Head Teaching Fellow, coordinating the teaching team and serving as the main point of contact between Prof.\u00a0Chen and the teaching staff on grading, office hours, and final exam arrangements.",
           "Held weekly office hours and supported students one on one, including students from non-CS backgrounds and the Yale School of Management, on AI concepts, homework, and final projects.",
           "Graded homework and the midterm exam, handled regrade requests and extension questions in Gradescope and Canvas, and gave written feedback on final project proposals.",
           "Managed the teaching staff project feedback tracker and recorded proposal grades for 38 of 40 final projects from the course gradebook.",
-          "Coordinated final exam logistics for 7 students, including SAS accommodations, alternative exam times, and a remote final, working closely with Prof. Chen and the teaching team.",
+          "Coordinated final exam logistics for 7 students, including SAS accommodations, alternative exam times, and a remote final, working closely with Prof.\u00a0Chen and the teaching team.",
           "Supported final project presentations and the end-of-term showcase, including student project feedback and presentation logistics."
         ]
       }]
@@ -329,13 +329,13 @@ export default {
     {
       id: "yale", logo: "assets/logos/yale.png", school: "Yale University", degree: "Research M.S. in Computer Science (Thesis Track)",
       start: 2026, end: 2028, url: "https://cpsc.yale.edu/",
-      advisors: "Prof. Rex Ying and Prof. Arman Cohan",
+      advisors: "Prof.\u00a0Rex Ying and Prof.\u00a0Arman Cohan",
       honors: [{ title: "Full Scholarship + Stipend", date: "Sep 2026" }, { title: "GRE 340/340" }]
     },
     {
       id: "duke", logo: "assets/logos/duke.png", school: "Duke University", degree: "M.S. in Data Science",
       start: 2024, end: 2026, url: "https://datascience.duke.edu/",
-      advisors: "Prof. Cynthia Rudin, Prof. Stephen Ni-Hahn, and Prof. Brandon Fain",
+      advisors: "Prof.\u00a0Cynthia Rudin, Prof.\u00a0Stephen Ni-Hahn, and Prof.\u00a0Brandon Fain",
       honors: [
         { title: "Outstanding Capstone Award", date: "Dec 2025", detail: "ClearPath Agent capstone selected as 1 of 2 outstanding projects for bridging industry and academia" },
         { title: "Dean's Research Award", date: "May 2025" },
@@ -345,7 +345,7 @@ export default {
     {
       id: "umich", logo: "assets/logos/umich.png", school: "University of Michigan – Ann Arbor", degree: "B.S. (Hon.) in Data Science and Mathematics, Minor in Music",
       start: 2018, end: 2021, url: "https://umich.edu/",
-      advisors: "Prof. Edward Ionides and Prof. Daniel Forger",
+      advisors: "Prof.\u00a0Edward Ionides and Prof.\u00a0Daniel Forger",
       honors: [{ title: "Highest Honors in Data Science", date: "May 2021", detail: "One of two awarded in the department; University Honors (2019, 2021)" }]
     }
   ],

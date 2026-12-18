@@ -3,7 +3,7 @@
   color-scheme:light;
   --bg:#faf6ee; --ink:#17191d; --body:#2c2f36; --muted:#5d6470; --faint:#868c97;
   --line:#e9e2d3; --staff:#cfc8ba; --chip:#f3ecdf; --chip-line:#e3dac7;
-  --link:#1f4f8f; --accent:#c4385a; --accent-bg:#fbe8ec; --yale:#00356b;
+  --link:#1f4f8f; --accent:#c4385a; --accent-bg:#fbe8ec; --yale:#00356b; --wm:#ddd4c1; --cat-line:#2b2622;
   --gothic:"Manufacturing Consent", "Literata", Georgia, serif;   /* Old English blackletter (one weight): headings and nav */
   --serif:"Literata", Georgia, "Times New Roman", serif;
   --sans:"Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -13,14 +13,14 @@
   color-scheme:dark;
   --bg:#131417; --ink:#eceef2; --body:#ced2d9; --muted:#a1a7b2; --faint:#7d838e;
   --line:#2a2d33; --staff:#454952; --chip:#1c1e22; --chip-line:#30333a;
-  --link:#9dbdf5; --accent:#ff7f98; --accent-bg:#3b1f28; --yale:#bcd0f0;
+  --link:#9dbdf5; --accent:#ff7f98; --accent-bg:#3b1f28; --yale:#bcd0f0; --wm:#2b2e35; --cat-line:#e6ddd0;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme=light]){
     color-scheme:dark;
     --bg:#131417; --ink:#eceef2; --body:#ced2d9; --muted:#a1a7b2; --faint:#7d838e;
     --line:#2a2d33; --staff:#454952; --chip:#1c1e22; --chip-line:#30333a;
-    --link:#9dbdf5; --accent:#ff7f98; --accent-bg:#3b1f28; --yale:#bcd0f0;
+    --link:#9dbdf5; --accent:#ff7f98; --accent-bg:#3b1f28; --yale:#bcd0f0; --wm:#2b2e35; --cat-line:#e6ddd0;
   }
 }
 *{box-sizing:border-box;min-width:0}
@@ -29,15 +29,29 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 var(--serif);
 img{max-width:100%;height:auto;display:block}
 h1,h2,h3,p{margin:0;font-weight:600}
 p{font-weight:400}
-p,li{text-wrap:pretty}   /* no lone word on a paragraph's last line, where the browser supports it */
+p,li,dd{text-wrap:pretty}   /* no lone word on a paragraph's last line, where the browser supports it */
 a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--link) 40%,transparent)}
 a:hover{text-decoration-color:currentColor}
 a:focus-visible,button:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-radius:3px}
 button{font:inherit;color:inherit}
 [hidden]{display:none !important}
-.wrap{max-width:1080px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.nw{white-space:nowrap}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
 .skip{position:absolute;left:12px;top:-80px;z-index:20;background:var(--ink);color:var(--bg);font:600 14px/1 var(--sans);padding:13px 15px;border-radius:6px;text-decoration:none}
 .skip:focus{top:12px}
+
+/* Watermarks in the side margins, on wide screens only: circuit traces down the left (the algorithmic side), pen
+   flourishes down the right (the artistic side). Both are masks from src/watermarks.js, so they take the theme's
+   colour; each fades out towards the text and scrolls with the page. */
+body{position:relative}
+body::before,body::after{content:"";position:absolute;top:0;bottom:0;z-index:-1;pointer-events:none;background:var(--wm);
+  width:min(420px,calc((100vw - 1200px)/2 + 4vw + 40px));
+  -webkit-mask-repeat:repeat-y,no-repeat;mask-repeat:repeat-y,no-repeat;-webkit-mask-size:420px 1400px,100% 100%;mask-size:420px 1400px,100% 100%;
+  -webkit-mask-composite:source-in;mask-composite:intersect}
+body::before{left:0;-webkit-mask-image:url(wm-circuit.svg),linear-gradient(to right,#000 45%,transparent);mask-image:url(wm-circuit.svg),linear-gradient(to right,#000 45%,transparent);-webkit-mask-position:left 90px,0 0;mask-position:left 90px,0 0}
+body::after{right:0;-webkit-mask-image:url(wm-flourish.svg),linear-gradient(to left,#000 70%,transparent);mask-image:url(wm-flourish.svg),linear-gradient(to left,#000 70%,transparent);-webkit-mask-position:right 90px,0 0;mask-position:right 90px,0 0;
+  -webkit-mask-size:100% auto,100% 100%;mask-size:100% auto,100% 100%}   /* the birds scale with the margin, so they are never cut off */
+@media (max-width:1179px),print{body::before,body::after{display:none}}
 
 /* Without JavaScript: no animation, filters or toggles; everything they would reveal is shown */
 html:not(.js) .score,html:not(.js) .chips,html:not(.js) [data-t],html:not(.js) .theme{display:none}
@@ -81,7 +95,7 @@ html:not(.js) .drawer,html:not(.js) #older{display:block !important}
 .contact a:hover{text-decoration:underline}
 .contact .em{font:400 14.5px/1.6 var(--mono);color:var(--ink)}
 .rule{height:1px;background:var(--line);margin:22px 0 18px}
-.lede{font:400 clamp(19px,1.7vw,21.5px)/1.5 var(--serif);margin-top:22px;max-width:62ch}
+.lede{font:400 clamp(19px,1.7vw,21.5px)/1.5 var(--serif);margin-top:22px;max-width:68ch}
 .tags{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
 .tags li{font:500 14px/1 var(--sans);color:var(--body);background:var(--chip);border:1px solid var(--chip-line);border-radius:999px;padding:8px 12px}
 
@@ -112,7 +126,7 @@ html:not(.js) .drawer,html:not(.js) #older{display:block !important}
 @media (pointer:coarse){.cap .kb{display:none}}
 
 /* About */
-.bio p{max-width:68ch}
+.bio p{max-width:75ch}
 .bio p + p{margin-top:1em}
 .bio b{font-weight:600}
 .mini{font:600 14.5px/1.4 var(--sans);color:var(--muted);margin:24px 0 10px}
@@ -165,14 +179,14 @@ html:not(.js) .drawer,html:not(.js) #older{display:block !important}
 .lk a,.lk button{color:var(--link);text-decoration:none;background:none;border:0;padding:8px 0;cursor:pointer;font:inherit}
 .lk a:hover,.lk button:hover{text-decoration:underline}
 .lk button[aria-expanded=true]{color:var(--ink)}
-.drawer{margin-top:6px;font-size:15.5px;line-height:1.6;color:var(--body);background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:12px 14px;max-width:72ch}
+.drawer{margin-top:6px;font-size:15.5px;line-height:1.6;color:var(--body);background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:12px 14px;max-width:80ch}
 .drawer p + p{margin-top:.7em}
 .drawer pre{margin:0;overflow-x:auto;font:13px/1.5 var(--mono)}
 .allp{display:inline-block;margin-top:28px;font:600 15px/1 var(--sans);text-decoration:none}
 .allp::after{content:" →"}
 .allp:hover{text-decoration:underline}
 .is-target{background:color-mix(in srgb,var(--accent-bg) 70%,transparent);box-shadow:0 0 0 12px color-mix(in srgb,var(--accent-bg) 70%,transparent);border-radius:2px}
-.svc{list-style:none;padding:0;margin:0;display:grid;gap:8px;max-width:68ch}
+.svc{list-style:none;padding:0;margin:0;display:grid;gap:8px;max-width:75ch}
 .svc li{font-size:16.5px;line-height:1.55;color:var(--body)}
 .svc b{font:600 15px/1 var(--sans);color:var(--ink);margin-right:6px}
 
@@ -223,7 +237,7 @@ ul.pts b{font-weight:600;color:var(--ink)}
 .ph .uc p{margin:0;max-width:none}
 .ph .uc .uc-t{font:600 16px/1.3 var(--sans);color:var(--ink)}
 .ph .uc .uc-t + p{font:400 15px/1.5 var(--sans);color:var(--muted);margin-top:2px}
-.ph p{font:400 15.5px/1.5 var(--sans);color:var(--muted);margin-top:10px;max-width:62ch}
+.ph p{font:400 15.5px/1.5 var(--sans);color:var(--muted);margin-top:10px;max-width:68ch}
 .ph .jump{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:12px;font:600 14.5px/1 var(--sans)}
 .ph .jump a{text-decoration:none;padding:8px 0}
 .ph .jump a:hover{text-decoration:underline}
@@ -288,165 +302,29 @@ ul.pts b{font-weight:600;color:var(--ink)}
 .pic:hover .pk-head{opacity:1;transform:translateY(-82%);pointer-events:auto;cursor:pointer;transition:transform .9s cubic-bezier(.2,.8,.25,1.04) 1.5s,opacity 0s 1.5s}
 .pic:hover .pk-paws{opacity:1;transform:translateY(-25%);transition:opacity .3s 1.95s,transform .5s cubic-bezier(.25,.8,.3,1.12) 1.95s}
 .pic:hover .pk-hi{opacity:1;transform:none;transition:opacity .25s 2.35s,transform .45s cubic-bezier(.3,1.4,.5,1) 2.35s}
-.pic:hover .pk-tilt{animation:pk-tilt 2.6s ease-in-out 2.5s infinite alternate}
 .pic.away .peek .pk-head{opacity:0;transform:translateY(4%);pointer-events:none;transition:transform .26s cubic-bezier(.55,0,.8,.3),opacity 0s .26s}
 .pic.away .peek .pk-paws{opacity:0;transform:translateY(-60%);transition:opacity .12s,transform .14s ease-in}
 .pic.away .peek .pk-hi{opacity:0;transition:opacity .1s}
-.pk-tilt{transform-box:view-box;transform-origin:50px 80px}
-.pk-eyes{transform-box:fill-box;transform-origin:center;animation:pk-blink 4.4s infinite}
-@keyframes pk-tilt{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
-@keyframes pk-blink{0%,92%,98%,100%{transform:none}95%{transform:scaleY(.1)}}
+.peek .pk-head{overflow:hidden}             /* the head and the top of the chest; the rest of the cat is cut off */
 @media (prefers-reduced-motion:reduce){   /* no movement: the cat fades in and out already up, and keeps still */
   .pk-head,.pic:hover .pk-head,.pic.away .peek .pk-head{transform:translateY(-82%)}
   .pk-head,.pic.away .peek .pk-head{transition:opacity .2s}
   .pic:hover .pk-head{transition:opacity .3s 1.5s}
   .pk-paws,.pic:hover .pk-paws,.pic.away .peek .pk-paws{transform:translateY(-25%)}
   .pk-hi,.pic:hover .pk-hi{transform:none}
-  .pic:hover .pk-tilt,.pk-eyes{animation:none}
 }
 @media (max-width:760px){.pk-hi{padding:0 6px 2px;font-size:13px}}
 
 /* Easter egg (site.js): the whole cat jumps out from behind the portrait, walks along the name, hops down to the rule
-   under the contact links, sniffs the LinkedIn link and settles on the rule to groom (markup: STRAY in render.js). The
-   layer is as wide as the window and clips the cat at its edge; it stacks over the text but under the photo, so the cat
-   starts out of sight. Standing poses: walk (each leg pushes back slowly and swings forward lifted, one after another),
-   crouch, leap, fall and sniff; .left turns it round. .sit sits it down to lick a paw (.lick) or scratch behind an ear
-   (.scratch); .roll lays it on its back to wriggle. While it lounges (.idle) it can be petted (.pet) and clicked. */
+   under the contact links, sniffs the LinkedIn link and settles on the rule to groom (markup: STRAY in render.js; the
+   cat is drawn by assets/cat.js). The layer is as wide as the window and clips the cat at its edge; it stacks over the
+   text but under the photo, so the cat starts out of sight. Only the cat itself answers the pointer, once it sits. */
 .strays{position:absolute;left:0;top:0;z-index:0;width:100%;overflow:hidden;pointer-events:none}
-.stray{position:absolute;left:0;top:0;transform-origin:50% 80%}
-.stray.idle{pointer-events:auto;cursor:pointer}
-.pk-turn{transition:transform .26s ease-in-out}
-.stray.left .pk-turn{transform:scaleX(-1)}
-.pk-turn > svg{display:block;width:100%;height:auto;overflow:visible;transform-origin:50% 100%}
-.pk-sit,.pk-roll,.stray.sit .pk-stand,.stray.roll .pk-stand{display:none}
-.stray.sit .pk-sit,.stray.roll .pk-roll{display:inline}
-.pk-leg{transform-box:fill-box;transform-origin:50% 6%;transition:transform .16s ease-out}
-.pk-tail{transform-box:view-box;transform-origin:28px 45px;animation:pk-tail 1.4s ease-in-out infinite alternate}
-.stray.walk .pk-leg{animation:pk-gait .28s linear infinite}
-.stray.walk .pk-fore{animation-delay:-.07s}
-.stray.walk .pk-far.pk-hind{animation-delay:-.14s}
-.stray.walk .pk-far.pk-fore{animation-delay:-.21s}
-.stray.walk .pk-body{animation:pk-bob .14s ease-in-out infinite alternate}
-.stray.crouch .pk-fore{transform:rotate(-8deg)}
-.stray.crouch .pk-hind{transform:rotate(14deg)}
-.stray.leap .pk-fore{transform:rotate(-50deg)}
-.stray.leap .pk-hind{transform:rotate(44deg)}
-.stray.fall .pk-fore{transform:rotate(-24deg)}
-.stray.fall .pk-hind{transform:rotate(12deg)}
-@keyframes pk-gait{
-  0%{transform:translateY(0) rotate(-27deg)}
-  62%{transform:translateY(0) rotate(27deg);animation-timing-function:ease-in}
-  81%{transform:translateY(-3px) rotate(0deg);animation-timing-function:ease-out}
-  100%{transform:translateY(0) rotate(-27deg)}
-}
-@keyframes pk-bob{to{transform:translateY(-1.2px)}}
-@keyframes pk-tail{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
-
-/* Sniffing: it leans in and pokes its nose forward in two bursts */
-.pk-body{transform-box:view-box;transform-origin:80px 52px}
-.pk-nod{transform-box:view-box;transform-origin:84px 44px}
-.stray.sniff .pk-body{animation:pk-lean 1.9s ease-in-out}
-.stray.sniff .pk-nod{animation:pk-sniff 1.9s ease-in-out}
-@keyframes pk-lean{0%,100%{transform:none}15%,85%{transform:rotate(3deg)}}
-@keyframes pk-sniff{
-  0%,100%{transform:none}
-  14%,46%,58%,86%{transform:translate(3px,2.5px) rotate(8deg)}
-  20%,30%,40%,64%,74%{transform:translate(5px,2.6px) rotate(8deg)}
-  25%,35%,69%,79%{transform:translate(3.4px,2.6px) rotate(9deg)}
-  52%{transform:translate(2.5px,1.2px) rotate(4deg)}
-}
-
-/* Sitting: the tail sways on the ground. Licking: the paw comes up under the chin, the tongue laps it four times, the paw
-   washes over the face twice (eyes shut) and goes down. Scratching: a hind leg unfolds up behind the ear and scratches
-   fast, the head tilted into it and eyes shut, then a little shake. */
-.pk-stail{transform-box:view-box;transform-origin:31px 79px;animation:pk-stail 2.2s ease-in-out infinite alternate}
-.pk-shead,.pk-slick{transform-box:view-box;transform-origin:72px 37px}
-.pk-fleg{transform-box:view-box;transform-origin:71.5px 52px}
-.pk-hleg,.pk-hscr{transform-box:view-box;transform-origin:41.75px 58.6px}
-.pk-tongue{transform-box:fill-box;transform-origin:50% 0}
-.pk-pad,.pk-hleg,.pk-tongue,.pk-joy{opacity:0}
-.stray.lick .pk-fleg{animation:pk-lick-leg 3.2s ease-in-out}
-.stray.lick .pk-pad{animation:pk-lick-pad 3.2s linear}
-.stray.lick .pk-shead,.stray.lick .pk-slick{animation:pk-lick-head 3.2s ease-in-out}
-.stray.lick .pk-tongue{animation:pk-lick-tongue 3.2s ease-in-out}
-.stray.lick .pk-look{animation:pk-wash-look 3.2s linear}
-.stray.lick .pk-joy{animation:pk-wash-joy 3.2s linear}
-.stray.scratch .pk-hleg{animation:pk-scr-leg 2.6s ease-in-out}
-.stray.scratch .pk-hscr{animation:pk-scr .1s ease-in-out .36s 18 alternate}
-.stray.scratch .pk-hpaw{animation:pk-scr-paw 2.6s linear}
-.stray.scratch .pk-shead{animation:pk-scr-head 2.6s ease-in-out}
-.stray.scratch .pk-look{animation:pk-scr-look 2.6s linear}
-.stray.scratch .pk-joy{animation:pk-scr-joy 2.6s linear}
-@keyframes pk-stail{from{transform:rotate(-4deg)}to{transform:rotate(5deg)}}
-@keyframes pk-lick-leg{
-  0%,100%{transform:none}
-  5%,91.5%{transform:rotate(-95deg) scaleY(.45)}
-  10%,21.25%,32.5%,43.75%,55%,83%{transform:rotate(-161deg) scaleY(.6)}
-  15.6%,26.9%,38.1%,49.4%{transform:rotate(-165deg) scaleY(.6)}
-  62%,76%{transform:rotate(-192deg) scaleY(.72)}
-  69%{transform:rotate(-163deg) scaleY(.62)}
-}
-@keyframes pk-lick-pad{0%,4%,96%,100%{opacity:0}8%,92%{opacity:1}}
-@keyframes pk-lick-head{
-  0%,100%{transform:none}
-  10%,21.25%,32.5%,43.75%,55%{transform:rotate(7deg)}
-  15.6%,26.9%,38.1%,49.4%{transform:rotate(10deg)}
-  62%,76%{transform:rotate(12deg)}
-  69%,83%{transform:rotate(6deg)}
-}
-@keyframes pk-lick-tongue{
-  0%,10%,55%,100%{opacity:0;transform:scaleY(0)}
-  10.5%,54.5%{opacity:1;transform:scaleY(.15)}
-  21.25%,32.5%,43.75%{opacity:1;transform:scaleY(.2)}
-  15.6%,26.9%,38.1%,49.4%{opacity:1;transform:scaleY(1)}
-}
-@keyframes pk-wash-look{0%,55%,83%,100%{opacity:1}56%,82%{opacity:0}}
-@keyframes pk-wash-joy{0%,55%,83%,100%{opacity:0}56%,82%{opacity:1}}
-@keyframes pk-scr-leg{
-  0%{opacity:0;transform:rotate(-37deg) scaleY(.62)}
-  2%,96%{opacity:1}
-  7%,91%{transform:rotate(-100deg) scaleY(.5)}
-  13%,85%{transform:rotate(-160deg) scaleY(1)}
-  97%{opacity:1;transform:rotate(-37deg) scaleY(.62)}
-  98%,100%{opacity:0;transform:rotate(-37deg) scaleY(.62)}
-}
-@keyframes pk-scr{from{transform:none}to{transform:rotate(12deg)}}
-@keyframes pk-scr-paw{0%,1%,98%,100%{opacity:1}2%,97%{opacity:0}}
-@keyframes pk-scr-head{0%,100%{transform:none}13%,84%{transform:rotate(-16deg)}91%{transform:rotate(6deg)}96%{transform:rotate(-3deg)}}
-@keyframes pk-scr-look{0%,12%,85%,100%{opacity:1}13%,84%{opacity:0}}
-@keyframes pk-scr-joy{0%,12%,85%,100%{opacity:0}13%,84%{opacity:1}}
-
-/* On its back: it rocks from side to side, pedalling its paws in the air, its upside-down head turning */
-.pk-rock{transform-box:view-box;transform-origin:56px 81px}
-.pk-rhead{transform-box:view-box;transform-origin:94px 58.64px;transform:rotate(180deg)}
-.pk-rtail{transform-box:view-box;transform-origin:27px 72px}
-.pk-rleg{transform-box:fill-box;transform-origin:50% 90%}
-.pk-rh1,.pk-rh2{transform:rotate(-10deg)}
-.pk-rf1,.pk-rf2{transform:rotate(14deg)}
-.stray.roll .pk-rock{animation:pk-rock 2.4s ease-in-out infinite}
-.stray.roll .pk-rhead{animation:pk-rhead 2.4s ease-in-out infinite}
-.stray.roll .pk-rtail{animation:pk-rtail .9s ease-in-out infinite alternate}
-.stray.roll .pk-rh1,.stray.roll .pk-rh2{animation:pk-kick-h .5s ease-in-out infinite alternate}
-.stray.roll .pk-rf1,.stray.roll .pk-rf2{animation:pk-kick-f .5s ease-in-out infinite alternate}
-.stray.roll .pk-rh2,.stray.roll .pk-rf1{animation-delay:-.25s}
-@keyframes pk-rock{0%,100%{transform:none}25%{transform:rotate(-9deg)}75%{transform:rotate(5deg)}}
-@keyframes pk-rhead{0%,100%{transform:rotate(180deg)}25%{transform:rotate(170deg)}75%{transform:rotate(192deg)}}
-@keyframes pk-rtail{from{transform:rotate(-8deg)}to{transform:rotate(10deg)}}
-@keyframes pk-kick-h{from{transform:rotate(-26deg)}to{transform:rotate(6deg)}}
-@keyframes pk-kick-f{from{transform:rotate(30deg)}to{transform:rotate(-2deg)}}
-
-/* Petted: eyes shut happily, the head rubs against the hand (once it is done grooming), and it purrs (site.js adds the
-   hearts). The bubble also says what it is sniffing. */
-.pk-look,.pk-joy{transition:opacity .12s}
-.stray.pet .pk-look{animation:none;opacity:0}
-.stray.pet .pk-joy{animation:none;opacity:1}
-.stray.pet.sit:not(.lick):not(.scratch) .pk-shead{animation:pk-rub 1.6s ease-in-out infinite}
-@keyframes pk-rub{0%,100%{transform:none}30%{transform:rotate(-7deg)}70%{transform:rotate(5deg)}}
-.pk-say{position:absolute;left:66%;bottom:calc(100% + 2px);padding:0 8px 2px;font:400 15px/1.25 var(--gothic);color:var(--ink);background:var(--chip);border:1px solid var(--chip-line);border-radius:9px;white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(4px) scale(.8);transform-origin:0 100%;transition:opacity .15s,transform .15s}
-.pk-say::after{content:"";position:absolute;left:7px;bottom:-5px;width:8px;height:8px;background:inherit;border:solid var(--chip-line);border-width:0 1px 1px 0;transform:rotate(45deg)}
-.stray.talk .pk-say{opacity:1;transform:none;transition:opacity .2s,transform .35s cubic-bezier(.3,1.4,.5,1)}
-.stray.left .pk-say{left:40%}                  /* over its back, clear of the text above the links */
-.stray.roll .pk-say{left:80%;bottom:72%}
+.strays svg{position:absolute;left:0;top:0;display:block;overflow:visible}
+.strays .kitty.idle{pointer-events:auto;cursor:pointer}
+.pk-say{position:absolute;left:0;top:0;translate:-30% -100%;padding:0 8px 2px;font:400 15px/1.25 var(--gothic);color:var(--ink);background:var(--chip);border:1px solid var(--chip-line);border-radius:9px;white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(4px) scale(.8);transform-origin:30% 100%;transition:opacity .15s,transform .15s}
+.pk-say::after{content:"";position:absolute;left:calc(30% - 4px);bottom:-5px;width:8px;height:8px;background:inherit;border:solid var(--chip-line);border-width:0 1px 1px 0;transform:rotate(45deg)}
+.strays.talk .pk-say{opacity:1;transform:none;transition:opacity .2s,transform .35s cubic-bezier(.3,1.4,.5,1)}
 .pk-heart{position:absolute;width:11px;height:10px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 20'%3E%3Cpath d='M11 18.6S1.6 12.6 1.6 6.4C1.6 3.4 3.9 1.4 6.4 1.4c2 0 3.6 1.3 4.6 2.9 1-1.6 2.6-2.9 4.6-2.9 2.5 0 4.8 2 4.8 5 0 6.2-9.4 12.2-9.4 12.2z' fill='%23e2777a' stroke='%232b211b' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 @media (max-width:760px){.pk-say{padding:0 6px 1px;font-size:12px}.pk-heart{width:8px;height:7px}}
-@media (prefers-reduced-motion:reduce){.pk-tail,.pk-stail{animation:none}.pk-turn,.pk-look,.pk-joy{transition:none}.pk-say,.stray.talk .pk-say{transform:none}}
+@media (prefers-reduced-motion:reduce){.pk-say,.strays.talk .pk-say{transform:none}}

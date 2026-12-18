@@ -13,9 +13,9 @@ const MANIFEST = join(ROOT, 'src', 'generated.json');      // what the last buil
 const now = new Date();
 const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 
-// A fingerprint of the stylesheet and script, added as ?v= so browsers fetch them again when they change
+// A fingerprint of the stylesheet and scripts (cat.js takes the same one, from site.js), added as ?v= so browsers fetch them again when they change
 const hash = createHash('sha1');
-for (const f of ['assets/style.css', 'assets/site.js']) hash.update(await readFile(join(ROOT, f)));
+for (const f of ['assets/style.css', 'assets/site.js', 'assets/cat.js']) hash.update(await readFile(join(ROOT, f)));
 const v = hash.digest('hex').slice(0, 8);
 
 const { pages, notFound } = render(S, { updated: fmt(month), year: now.getFullYear(), v });
