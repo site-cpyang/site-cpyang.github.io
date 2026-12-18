@@ -342,9 +342,11 @@
     const photo = img.getBoundingClientRect(), spot = pic.querySelector('.peek').getBoundingClientRect();
     const gName = Y(rects[0].top + sy + (ink >= 0 ? ink : fs * .2));
     const B = X(nameL) + REAR, C = Math.max(B, X(nameR) - NOSE);
-    // it starts hidden behind the photo, its head under the spot where it peeked
-    const gA = Y(photo.top + sy) - TALL - 2;
-    const A = Math.max(X(photo.left + sx) + REAR, Math.min(X(photo.right + sx) - NOSE, X(spot.left + sx + spot.width / 2) - 38));
+    // it starts hidden behind the photo, its head under the spot where it peeked, low enough that its upright tail
+    // (the tallest part of it, about 56 units) stays out of sight too, and far enough in that its tail, swung straight
+    // back as it crouches to jump, does not show past the left edge
+    const gA = Y(photo.top + sy) - 60;
+    const A = Math.max(X(photo.left + sx) + REAR + 32, Math.min(X(photo.right + sx) - NOSE, X(spot.left + sx + spot.width / 2) - 38));
     const m = { s, A, gA, B, C, gName, D: null, gRule: null, S: null, nose: null, G: C, gG: gName,
       roof: Y(barEl.getBoundingClientRect().bottom + sy) - 4, bottom: photo.bottom + sy };
     if (rule) {
@@ -427,10 +429,15 @@
       last = now;
       P.step(dt);
       pose = P.pose();
+      if (tailRoom < 1 && pose.y > m.gName + 10) Object.assign(pose.tail, tailLow);   // up at the name, jumps included
       cat.draw(pose, dt);
       if (words) place(pose);
       if (!done) raf = requestAnimationFrame(frame);
     };
+    // On the name, right under the sticky bar, an upright tail would go up under the bar: it carries it out behind
+    // instead, as low as it must (its root is 28 units up, the tail 27.5 long and 3.5 thick)
+    const tailRoom = (m.roof - m.gName - 36) / 27.5;
+    const tailLow = { base: Math.PI - Math.asin(Math.max(.05, Math.min(1, tailRoom))), curve: -.02, curl: 0, sway: .04 };
     // jumps stay under the sticky bar: the arc's height above the higher end, at most
     const arc = (g0, g1, want) => Math.max(1, Math.min(want, m.roof - TALL - Math.max(g0 + 23, g1 + 21.5)));
     const go = f => P.play(take(f));
