@@ -54,11 +54,11 @@ body::after{right:0;-webkit-mask-image:url(wm-flourish.svg),linear-gradient(to l
 @media (max-width:1179px),print{body::before,body::after{display:none}}
 
 /* Without JavaScript: no animation, filters or toggles; everything they would reveal is shown */
-html:not(.js) .score,html:not(.js) .chips,html:not(.js) [data-t],html:not(.js) .theme{display:none}
+html:not(.js) .score,html:not(.js) .chips,html:not(.js) [data-t],html:not(.js) .vibe{display:none}
 html:not(.js) .drawer,html:not(.js) #older{display:block !important}
 
 /* Top bar */
-.bar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid transparent;transition:border-color .2s}
+.bar{position:sticky;top:0;z-index:10;overflow-x:clip;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid transparent;transition:border-color .2s}   /* (clip: nothing in it, the fan's haze say, may widen the page) */
 .bar.on{border-bottom-color:var(--line)}
 .bar .wrap{display:flex;align-items:center;gap:16px;height:60px}
 /* Yale shield and wordmark at the left; the wordmark is a mask so it can take the theme's colour */
@@ -76,6 +76,33 @@ html:not(.js) .drawer,html:not(.js) #older{display:block !important}
 .theme{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:none;display:grid;place-items:center;cursor:pointer;color:var(--ink)}
 .theme:hover{border-color:var(--muted)}
 .theme svg{width:16px;height:16px}
+/* Vibes (site.js): hover the theme button (or focus it; on a touch screen, press and hold) and three more fan out from
+   it, down and to the left on an arc clear of the links, each with its name (part of the button) further out along the
+   ray: elegance, melancholy, buli. Picked, a vibe's button stays lit. */
+.vibe{position:relative;flex:none;display:grid}
+.theme{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.vibes{position:absolute;left:50%;top:50%;width:0;height:0;z-index:12}
+.vibes button{position:absolute;left:-19px;top:-19px;width:38px;height:38px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer;
+  opacity:0;visibility:hidden;transform:scale(.4);transition:transform .22s cubic-bezier(.5,0,.75,0),opacity .18s,visibility 0s .22s}
+.vibes::before{content:"";position:absolute;left:-215px;top:-6px;width:251px;height:172px;pointer-events:none;background:radial-gradient(135px 86px at 135px 86px,var(--bg) 62%,transparent);
+  opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}   /* a haze behind the open fan, over whatever is under it; it stops 36px right of the
+  button's middle, inside the page's 17px edge, so it never widens the page */
+.vibe.open .vibes::before{opacity:.94;visibility:visible;transition:opacity .25s}
+.vibes svg{width:20px;height:20px}
+.vibes span{position:absolute;white-space:nowrap;font:400 18px/1 var(--gothic);color:var(--ink);background:var(--chip);border:1px solid var(--chip-line);border-radius:8px;padding:3px 8px 5px}
+.vibe.open .vibes button{opacity:1;visibility:visible;transform:translate(var(--x),var(--y));transition:transform .45s cubic-bezier(.3,1.45,.5,1) var(--d),opacity .2s var(--d),visibility 0s}
+.v-elegance{--x:-76px;--y:40px;--d:0s}
+.v-melancholy{--x:-44px;--y:74px;--d:.05s}
+.v-buli{--x:0px;--y:86px;--d:.1s}
+.v-elegance span{right:calc(100% + 6px);top:50%;translate:0 -50%}
+.v-melancholy span{right:calc(50% + 2px);top:calc(100% + 5px)}
+.v-buli span{left:50%;top:calc(100% + 5px);translate:-50% 0}
+.vibes button:hover{border-color:var(--muted)}
+.vibes button[aria-pressed=true]{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+@media (prefers-reduced-motion:reduce){
+  .vibes button,.vibe.open .vibes button{transform:translate(var(--x),var(--y));transition:opacity .2s,visibility 0s .2s}
+  .vibe.open .vibes button{transition:opacity .2s}
+}
 
 /* Two-column grid: labels in the margin, content beside them */
 .m2{display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:clamp(24px,4vw,52px)}
@@ -263,7 +290,7 @@ ul.pts b{font-weight:600;color:var(--ink)}
   .home.off{opacity:1;visibility:visible;pointer-events:auto}
   .nav{order:3;width:100%;margin:0;flex-wrap:wrap;column-gap:18px}
   .nav a{padding:11px 0;font-size:21px}
-  .theme{margin-left:auto}
+  .vibe{margin-left:auto}
   .m2{grid-template-columns:minmax(0,1fr)}
   .lab{padding:0 0 14px}
   .hero{grid-template-columns:92px minmax(0,1fr);grid-template-areas:"pic name" "meta meta" "rest rest";column-gap:18px;padding-top:24px}
@@ -307,6 +334,7 @@ ul.pts b{font-weight:600;color:var(--ink)}
 .pic.away .peek .pk-head{opacity:0;pointer-events:none;transition:top .26s cubic-bezier(.55,0,.8,.3),opacity 0s .26s}
 .pic.away .peek .pk-paws{opacity:0;transform:translateY(-60%);transition:opacity .12s,transform .14s ease-in}
 .pic.away .peek .pk-hi{opacity:0;transition:opacity .1s}
+.peek.kit .pk-paws{scale:.8}       /* while the calico is out, the kitten peeks (site.js): smaller paws */
 /* The head's box is a window on a whole sitting cat: the cat is drawn uncut, and .pk-win, which spans the photo's width but
    stops at its top edge, hides whatever is below that edge, as if it sat behind the photo. */
 .pk-win{position:absolute;z-index:0;left:-26.316%;width:263.16%;bottom:100%;height:400%;overflow:hidden;pointer-events:none}   /* the photo's width (.peek is 38% of it, 10% in) */
@@ -327,14 +355,69 @@ ul.pts b{font-weight:600;color:var(--ink)}
 /* Easter egg (site.js): the whole cat jumps out from behind the portrait, walks along the name, hops down to the rule
    under the contact links, sniffs the LinkedIn link and settles on the rule to groom (markup: STRAY in render.js; the
    cat is drawn by assets/cat.js). The layer is as wide as the window and clips the cat at its edge; it stacks over the
-   text but under the photo, so the cat starts out of sight. Only the cat itself answers the pointer, once it sits. */
+   text but under the photo, so the cat starts out of sight. Only the cat itself answers the pointer, once it sits.
+   site.js makes a copy of the layer for the second cat, the kitten (.strays.kit), just before it: under the calico's. */
 .strays{position:absolute;left:0;top:0;z-index:0;width:100%;overflow:hidden;pointer-events:none}
 .strays.up{z-index:11}             /* walking along the name, its tail stands up over the sticky bar (site.js) */
 .strays svg{position:absolute;left:0;top:0;display:block;overflow:visible}
-.strays .kitty.idle{pointer-events:auto;cursor:pointer}
+.strays .kitty.idle{pointer-events:auto;cursor:grab;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html.cat-held,html.cat-held *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}   /* carrying the cat about (site.js) */
 .pk-say{position:absolute;left:0;top:0;translate:-30% -100%;padding:0 8px 2px;font:400 15px/1.25 var(--gothic);color:var(--ink);background:var(--chip);border:1px solid var(--chip-line);border-radius:9px;white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(4px) scale(.8);transform-origin:30% 100%;transition:opacity .15s,transform .15s}
 .pk-say::after{content:"";position:absolute;left:calc(30% - 4px);bottom:-5px;width:8px;height:8px;background:inherit;border:solid var(--chip-line);border-width:0 1px 1px 0;transform:rotate(45deg)}
 .strays.talk .pk-say{opacity:1;transform:none;transition:opacity .2s,transform .35s cubic-bezier(.3,1.4,.5,1)}
 .pk-heart{position:absolute;width:11px;height:10px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 20'%3E%3Cpath d='M11 18.6S1.6 12.6 1.6 6.4C1.6 3.4 3.9 1.4 6.4 1.4c2 0 3.6 1.3 4.6 2.9 1-1.6 2.6-2.9 4.6-2.9 2.5 0 4.8 2 4.8 5 0 6.2-9.4 12.2-9.4 12.2z' fill='%23e2777a' stroke='%232b211b' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 @media (max-width:760px){.pk-say{padding:0 6px 1px;font-size:12px}.pk-heart{width:8px;height:7px}}
 @media (prefers-reduced-motion:reduce){.pk-say,.strays.talk .pk-say{transform:none}}
+
+/* Vibes (site.js; their buttons are with the top bar's). What plays shows in a card at the bottom left, with a button
+   that ends the vibe. Melancholy's is YouTube's own player, which has to be seen: 200px square at the least. */
+.np{position:fixed;left:16px;bottom:16px;z-index:40;width:max-content;max-width:calc(100vw - 32px);padding:10px 42px 12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgb(0 0 0 / .16);font:400 13.5px/1.45 var(--sans);color:var(--muted);animation:np-in .35s cubic-bezier(.3,1.3,.5,1) both}
+.np p{margin:0}
+.np .ln{display:block;white-space:nowrap}
+.np b{display:block;font:400 21px/1.2 var(--gothic);color:var(--ink)}
+.np iframe{display:block;width:200px;height:200px;margin-top:10px;border:0;border-radius:8px;background:#000}
+.np-x{position:absolute;right:6px;top:6px;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:none;color:var(--muted);font:400 21px/1 var(--sans);cursor:pointer}
+.np-x:hover{color:var(--ink);background:var(--chip)}
+.np.out{animation:np-out .25s ease-in both}
+@keyframes np-in{from{opacity:0;transform:translateY(16px)}}
+@keyframes np-out{to{opacity:0;transform:translateY(16px)}}
+@keyframes vb-in{from{opacity:0}}
+@keyframes vb-out{to{opacity:0}}
+/* Melancholy: ginkgo leaves falling over the page (each one a span in a span in a span: falling, swaying, fluttering) */
+.leaves{position:fixed;inset:0;z-index:35;pointer-events:none;overflow:hidden;contain:strict;transition:opacity .9s;animation:vb-in 1.2s both}
+.leaves.out{opacity:0}
+.leaves > span{position:absolute;left:0;top:0}
+.leaves .sw{display:block}
+.leaves .lf{display:block;background:center/contain no-repeat;transform-origin:50% 70%}
+/* Buli: the lights go down a little and a mirror ball hangs at the top, over a gap in the top bar (site.js sets
+   --cx); washes of colour pulse on the beat (about two a second, soft, and never red), beams swing round from the ball,
+   and its sparkles sweep the page: all drawn into the one canvas (site.js). The portrait gets sunglasses (.shades),
+   which drop onto its eyes; in elegance, a top hat and a monocle (.tophat). */
+.disco{position:fixed;inset:0;z-index:34;pointer-events:none;overflow:hidden;contain:strict;animation:vb-in .6s both}
+.disco.out{animation:vb-out .45s both}
+.disco > *{position:absolute}
+.disco canvas{inset:0;width:100%;height:100%}
+.disco.noball .ball{display:none}
+.disco .ball{left:var(--cx,50%);top:0;width:2px;height:30px;margin-left:-1px;background:var(--muted)}
+.disco .ball i{position:absolute;left:-23px;top:30px;width:48px;height:48px;border-radius:50%;overflow:hidden;
+  background:radial-gradient(circle at 42% 38%,#f6f6fa,#a3a3b2 58%,#4b4b5a);box-shadow:0 0 24px 4px hsl(var(--h,300) 90% 70% / .55)}
+.disco .ball i::before,.disco .ball i::after{content:"";position:absolute;inset:0}
+/* its facets go round, a step of the grid every four beats: the grid slides over the ball as a layer of its own, so the
+   ball and its glow are never drawn again for it (the music paused, it stops: .still, from site.js) */
+.disco .ball i::before{left:-6px;background:repeating-linear-gradient(90deg,rgb(0 0 0 / .24) 0 1px,transparent 1px 6px),repeating-linear-gradient(0deg,rgb(0 0 0 / .24) 0 1px,transparent 1px 6px);
+  animation:facets 1.875s linear infinite}
+.disco.still .ball i::before{animation-play-state:paused}
+.disco .ball i::after{background:radial-gradient(circle at 34% 30%,#fff 0 5%,transparent 20%)}
+@keyframes facets{to{transform:translateX(6px)}}
+.pic .shades,.pic .tophat{position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible;animation:shades-on .8s cubic-bezier(.3,1.35,.55,1) both}
+.pic .shades.out,.pic .tophat.out{animation:shades-off .4s ease-in both}
+@keyframes shades-on{from{transform:translateY(-34%);opacity:0}40%{opacity:1}}
+@keyframes shades-off{to{transform:translateY(-34%);opacity:0}}
+@media (max-width:760px){.np{left:10px;bottom:10px;max-width:calc(100vw - 20px)}}
+@media (prefers-reduced-motion:reduce){
+  .np{animation-name:vb-in}
+  .np.out{animation-name:vb-out}
+  .pic .shades,.pic .tophat{animation:vb-in .4s both}
+  .pic .shades.out,.pic .tophat.out{animation:vb-out .3s both}
+  .disco .ball i::before{animation:none}
+}

@@ -30,8 +30,9 @@ const CONE = '<svg class="cone" viewBox="0 0 32 32" aria-hidden="true"><path d="
 
 // Easter egg: hover the portrait for a second and a half and the cat peeks over its top edge to say hi (CSS: .peek in
 // style.css). The head rises from behind the photo; the paws and the speech bubble sit in front of it. While it is up,
-// a click sends it back down, and then the whole cat (STRAY) jumps out. Both cats are the ink-painted calico of
-// assets/cat.js, which site.js loads and draws into the empty .pk-head drawing and the .strays layer.
+// a click sends it back down, and then the whole cat (STRAY) jumps out. The cats are drawn by assets/cat.js, which
+// site.js loads and draws into the empty .pk-head drawing and the .strays layer: the ink-painted calico, and while it
+// is out, a grey tabby kitten (.peek.kit, and a copy of the layer).
 const PEEK = '<span class="peek" aria-hidden="true"><span class="pk-win"><svg class="pk-head" viewBox="0 0 100 86"></svg></span>'
   + '<svg class="pk-paws" viewBox="0 0 100 22"><g fill="#fdfaf3" stroke="var(--cat-line,#2b2622)" stroke-width="2.2">'
   + '<rect x="19" y="2" width="23" height="17" rx="8.5"/><rect x="58" y="2" width="23" height="17" rx="8.5"/></g>'
@@ -121,11 +122,19 @@ export function render(S, { updated, year, v }) {
 
   /* ---- Top bar and footer ---- */
   const half = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 3.8a8.2 8.2 0 0 1 0 16.4Z" fill="currentColor"/></svg>';
+  // The vibes that fan out from the theme button (site.js): a top hat, a ginkgo leaf, a mirror ball
+  const vibeIcon = {
+    elegance: '<path d="M8.2 4.6h7.6l-.5 10.6H8.7Z" fill="currentColor"/><path d="M8.6 12h6.8" stroke="var(--bg)" stroke-width="1.4"/><path d="M3.6 15.6c2.6 2 14.2 2 16.8 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+    melancholy: '<path d="M12 14.4C9.6 13.4 5.7 10.5 4.4 7.6 6.4 4.9 9 3.8 11.3 4.3l.7 3.2.7-3.2c2.3-.5 4.9.6 6.9 3.3-1.3 2.9-5.2 5.8-7.6 6.8Z" fill="currentColor"/><path d="M12 14.2c.1 2.2.5 4.4 1.1 6.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
+    buli: '<path d="M12 1.6v3.6" stroke="currentColor" stroke-width="1.3"/><circle cx="12" cy="13.2" r="7.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.9 11h14.2M4.9 15.4h14.2M12 5.8c-2.4 2.4-2.4 12.4 0 14.8M12 5.8c2.4 2.4 2.4 12.4 0 14.8" fill="none" stroke="currentColor" stroke-width="1"/><path d="M19.6 3.2l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5Z" fill="currentColor"/>',
+  };
+  const vibes = `<div class="vibes" role="group" aria-label="Vibes">${[['elegance', 'Elegance'], ['melancholy', 'Melancholy'], ['buli', 'Buli']].map(([v, label]) =>
+    `<button type="button" class="v-${v}" data-vibe="${v}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true">${vibeIcon[v]}</svg><span>${label}</span></button>`).join('')}</div>`;
   const bar = page => `<header class="bar"><div class="wrap">
   <a class="uni" href="${S.affiliation.url}" aria-label="${esc(S.affiliation.name)}"><img src="assets/logos/yale-shield.svg" alt="" width="27" height="28"><span class="wm"></span></a>
   <a class="home${page === 'home' ? ' off' : ''}" href="">${S.name}</a>
   <nav class="nav" aria-label="Pages">${PAGES.filter(p => p.id !== 'home').map(p => `<a href="${p.path}"${p.id === page ? ' aria-current="page"' : ''}>${p.label}</a>`).join('')}<a href="${S.cv}" ${blank}>CV</a></nav>
-  <button class="theme" type="button" aria-pressed="false" aria-label="Dark theme" title="Dark theme">${half}</button>
+  <div class="vibe"><button class="theme" type="button" aria-pressed="false" aria-label="Dark theme" title="Dark theme">${half}</button>${vibes}</div>
 </div></header>`;
   const footer = `<footer class="foot" id="contact"><div class="wrap m2">
   <h2 class="lab">Contact</h2>
