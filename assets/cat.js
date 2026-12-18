@@ -86,16 +86,16 @@
   const LT = 28;                          // hip socket to shoulder joint, standing
   const FORE = [8, 8.8, 2.8];             // humerus, forearm, metacarpus
   const HIND = [9.5, 10, 6.5];            // femur, tibia, metatarsus
-  const PAW_F = 3.6, PAW_H = 4.2;         // paw lengths
+  const PAW_F = 4.5, PAW_H = 4.7;         // paw lengths: full, flat paws, not tiptoes
   const HS = 1.24;                        // head scale (big: it is a cute cat, not an anatomical one)
   const NECK_K = .8;                      // necks are drawn shorter than the poses ask
-  const TAIL_N = 10, TAIL_SEG = 2.75, tailR = i => 2.2 + 1.35 * Math.sin(PI * Math.min(1, (i + .6) / TAIL_N) ** .85) - .25 * i / TAIL_N;   // a bushy tail
+  const TAIL_N = 10, TAIL_SEG = 2.75, tailR = i => 2.2 + 1.35 * Math.sin(PI * Math.min(1, (i + .6) / TAIL_N) ** .85) - .25 * i / TAIL_N + 1.1 * Math.max(0, 1 - i / 2.6) ** 2;   // a bushy tail, thick at the root
   const STRIDE = 34;                      // stride length at full walking pace
   const DUTY = .62;                       // share of a stride each paw is on the ground
   const G = 980;                          // gravity, units/s²
 
   // torso outline as (u along the spine from the hip socket, v up from it)
-  const TORSO = [[-7.6, 5.9], [-2, 7.4], [7, 7.4], [15, 6.4], [22.5, 6.5], [28.5, 7.6], [32.6, 5.6], [35.4, 1], [36.6, -1.4], [35.3, -2.2], [36.2, -4.2], [34.4, -5], [34, -6.6],
+  const TORSO = [[-7.6, 7], [-2, 7.6], [7, 7.4], [15, 6.4], [22.5, 6.5], [28.5, 7.6], [32.6, 5.6], [35.4, 1], [36.6, -1.4], [35.3, -2.2], [36.2, -4.2], [34.4, -5], [34, -6.6],
     [27.6, -8.7], [23.6, -8.6], [22.7, -7.6], [19, -7.9], [15.4, -7.5], [14.6, -6.5], [11, -6.6], [4.5, -6.7], [-2.2, -5.5], [-7.6, -3.6], [-9.6, -2.2], [-8.9, -.8], [-10.2, .8], [-9.6, 3.4]].map(q => [q[0], q[1] < 0 ? q[1] * 1.55 : q[1] * 1.26]);
   // head in profile (x forward from the middle of the skull, y up), ears and face
   const HEAD = [[-6, .2], [-5.9, 1.6], [-4.6, 3.7], [-2, 5.3], [1, 5.7], [3.8, 5.3], [6, 3.7], [7, 1.6], [7, .2],   // cheeks in tufts
@@ -136,10 +136,10 @@
     const fl = p.floor || 0, g0 = p.ground - .3, soft = 1.6;
     const settle = q => (fl > 0 && q.y < g0 + soft ? v2(q.x, lerp(q.y, g0 + soft * Math.exp((q.y - g0 - soft) / soft), fl)) : q);
     sk.torso = TORSO.map(q => settle(map(q[0], q[1])));
-    sk.hip = map(0, -.6);
-    sk.shoulder = map(LT + .8, -1.2);
+    sk.hip = map(0, -.6 + 2.4 * (1 - (p.haunch || 0)));                    // standing, high enough that the knee comes at the belly line
+    sk.shoulder = map(LT + .8 + 4 * (p.reach || 0), -1.2 - 2 * (p.reach || 0));   // reach: the shoulder blade glides forward (stretching)
     sk.neck0 = map(LT + 3.2, 2.6);
-    sk.tail0 = map(-6.6, 5.8);                                               // high on the rump: the back line runs on into the tail
+    sk.tail0 = map(-5.7, 6.3);                                               // high on the rump: the back line runs on into the tail
     sk.tailAng = p.pitch + Math.atan(slope(uu(-7.2)));
     const back = rot(v2(-1.1, .5), p.pitch);                              // the far legs hang a little behind
     const leg = (root, q, ls, side) => {
@@ -148,7 +148,12 @@
     };
     sk.nf = leg(sk.shoulder, p.legs.nf, FORE, -1);
     sk.ff = leg(add(sk.shoulder, back), p.legs.ff, FORE, -1);
-    sk.nh = leg(p.hipOff ? add(sk.hip, v2(p.hipOff.x, p.hipOff.y)) : sk.hip, p.legs.nh, p.fold ? [HIND[0] * (1 - .28 * p.fold), HIND[1] * (1 - .28 * p.fold), HIND[2]] : HIND, 1);
+    const nhRoot = p.hipOff ? add(sk.hip, v2(p.hipOff.x, p.hipOff.y)) : sk.hip, nhBones = p.fold ? [HIND[0] * (1 - .28 * p.fold), HIND[1] * (1 - .28 * p.fold), HIND[2]] : HIND;
+    sk.nh = leg(nhRoot, p.legs.nh, nhBones, 1);
+    if (p.kneeFwd) {                     // a hind paw raised above the hip (scratching): the knee comes forward and down
+      const alt = leg(nhRoot, p.legs.nh, nhBones, -1);   // by the elbow, the other way round; slid across as the paw rises
+      sk.nh.joint = v2(lerp(sk.nh.joint.x, alt.joint.x, p.kneeFwd), lerp(sk.nh.joint.y, alt.joint.y, p.kneeFwd));
+    }
     sk.fh = leg(add(sk.hip, back), p.legs.fh, HIND, 1);
     sk.neck1 = add(sk.neck0, mul(dir(p.neck.ang), p.neck.len * NECK_K));
     const ha = p.head.ang;
@@ -352,23 +357,32 @@
     this.time += dt;
 
     // legs: four bones each, drawn as capsules (thick at the top), and an oval paw
-    const legShapes = (pre, L, r, pawLen, pawR) => {
-      set(pre + 'U', capsule(L.root, r[0], L.joint, r[1]));
+    // A hind leg also gets its hamstring: a mass from behind the hip down to the hock, so that thigh and shank make one
+    // broad limb, its back edge running on from the rump to the point of the hock as on a real cat. It fades out as the
+    // hock comes up level with the hip (sitting, scratching), where the leg folds and the shapes would web together.
+    const legShapes = (pre, L, r, pawLen, pawR, ham) => {
+      let hm_ = '';
+      if (ham) {
+        const w = clamp((L.root.y - L.wrist.y - 4.5) / 4, 0, 1);
+        if (w > .02) hm_ = capsule(add(L.root, rot(v2(-ham[0], -ham[1] * w), p.pitch)), ham[2] * w, L.wrist, r[3] + .2);
+      }
+      set(pre + 'U', capsule(L.root, r[0], L.joint, r[1]) + hm_);
       set(pre + 'L', capsule(L.joint, r[2], L.wrist, r[3]));
       set(pre + 'M', capsule(L.wrist, r[3], L.paw, r[4]));
       set(pre + 'P', spline(ovalPts(add(L.paw, mul(dir(L.toe), pawLen * .5 - .8)), pawLen * .5 + .1, pawR, L.toe)));
     };
-    legShapes('nf', sk.nf, [4.8, 3.5, 3.25, 2.65, 2.45], PAW_F, 1.95);
-    legShapes('ff', sk.ff, [4.3, 3.3, 3.05, 2.5, 2.3], PAW_F, 1.85);
-    const lf = p.lift || 0, hn = (p.haunch || 0) * (1 - lf), rH = 7.2 - 2.2 * lf - .4 * hn, rK = 4.1 - .5 * lf + 1.3 * hn, hs = Math.max(lf, p.haunch || 0);
-    legShapes('nh', sk.nh, [rH, rK, 3.6 + .5 * hn, 2.55, 2.4], PAW_H, 1.95);
-    legShapes('fh', sk.fh, [6.4, 4 + 1.2 * hn, 3.35, 2.4, 2.25], PAW_H, 1.85);
+    legShapes('nf', sk.nf, [4.8, 3.5, 3.25, 2.65, 2.45], PAW_F, 2.15);
+    legShapes('ff', sk.ff, [4.3, 3.3, 3.05, 2.5, 2.3], PAW_F, 2);
+    const lf = p.lift || 0, hn = (p.haunch || 0) * (1 - lf), hs = Math.max(lf, p.haunch || 0), up_ = 1 - hs;   // up_: standing on it
+    const rH = 7.2 - 2.2 * lf - .4 * hn - 1.3 * up_, rK = 4.1 - .5 * lf + 1.3 * hn;
+    legShapes('nh', sk.nh, [rH, rK - 1.1 * up_, 3.6 + .5 * hn - .5 * up_, 2.55 - .4 * up_, 2.4 - .3 * up_], PAW_H, 2.05, [3.4, 2.4, 5.6]);
+    legShapes('fh', sk.fh, [6.4, 4 + 1.2 * hn - .8 * up_, 3.35 - .45 * up_, 2.4 - .35 * up_, 2.25 - .25 * up_], PAW_H, 1.95, [3.2, 2.2, 5]);
     set('torso', spline(sk.torso));
     if (st.merge) {
       this.p.outT.setAttribute('d', 'M-4000 -4000H4000V4000H-4000Z' + spline(sk.torso));
       for (const [n, L, r, back] of [['nearH', sk.nh, rH, .5], ['nearF', sk.nf, 4.8, 0], ['tail', { root: sk.tail0, joint: sk.tail0 }, tailR(0) + .6, 0]]) {
         const d = sub(L.joint, L.root), at = sub(L.root, mul(d, back * r / (len(d) || 1)));
-        const c = this.p['mc-' + n]; c.setAttribute('cx', r2(at.x)); c.setAttribute('cy', r2(-at.y)); c.setAttribute('r', r + 1.4);
+        const c = this.p['mc-' + n]; c.setAttribute('cx', r2(at.x)); c.setAttribute('cy', r2(-at.y)); c.setAttribute('r', r + 1.4 + (n === 'nearH' ? 5 * (1 - hs) : 0));   // standing, the thigh melts into the flank
       }
     }
     set('neck', capsule(sk.neck0, 6, sk.neck1, 5));
@@ -562,11 +576,11 @@
   const legT = (x, y, a, toe = 0) => ({ x, y, a, toe });
   function stand(x, g, face = 1) {
     return {
-      x, y: g + 20, pitch: .02, arch: .5, stretch: 1, breathe: 0, flip: 1, flipY: g + 6.8, face, ground: g, hipOff: { x: 0, y: 0 }, lift: 0, fold: 0, haunch: 0, floor: 0,
+      x, y: g + 20, pitch: .02, arch: .5, stretch: 1, breathe: 0, flip: 1, flipY: g + 6.8, face, ground: g, hipOff: { x: 0, y: 0 }, lift: 0, fold: 0, haunch: 0, floor: 0, kneeFwd: 0, reach: 0,
       neck: { ang: .92, len: 7.5 }, head: { ang: -.12 }, ears: { near: 0, far: 0 },
       eye: { open: 1, happy: 0, lx: .2, ly: 0, dil: 0 }, mouth: { tongue: 0, open: 0 },
       tail: { base: 1.98, curve: -.07, curl: -.55, sway: .05, hz: .35 },
-      legs: { nf: legT(x + 29.4, g + 1.4, -1.33), ff: legT(x + 27.2, g + 1.4, -1.33), nh: legT(x - 1, g + 1.4, -1.45), fh: legT(x - 3.2, g + 1.4, -1.45) },
+      legs: { nf: legT(x + 29.4, g + 1.4, -1.33), ff: legT(x + 27.2, g + 1.4, -1.33), nh: legT(x - 3, g + 1.4, -1.3), fh: legT(x - 5.2, g + 1.4, -1.3) },
       order: 'stand',
     };
   }
@@ -578,22 +592,22 @@
     let y = g + 1.4, a, toe = 0;
     if (st) {
       const heel = up(k, .62, 1);                              // the heel lifts before the paw leaves the ground
-      a = fore ? lerp(-1.22, -1.62, k) - .5 * heel : lerp(-1.32, -1.86, k);
-      y += heelH * heel * amp; toe = -heel * (fore ? .3 : .22) * amp;
+      a = fore ? lerp(-1.22, -1.62, k) - .5 * heel : lerp(-1.32, -1.86, k);   // the wrist or hock rolls forward over
+      // the paw, which stays flat on the floor till it lifts
     } else {
-      y += h * amp * Math.sin(PI * k) + heelH * amp * (1 - up(k, 0, .25));
+      y += h * amp * Math.sin(PI * k);
       a = fore ? (k < .45 ? lerp(-2.12, -2.75, smooth(k / .45)) : lerp(-2.75, -1.22, smooth((k - .45) / .55)))
         : (k < .4 ? lerp(-1.86, -2.3, smooth(k / .4)) : lerp(-2.3, -1.32, smooth((k - .4) / .6)));
       a = lerp(fore ? -1.33 : -1.45, a, amp);
-      toe = lerp(-.3 * amp, (a + (fore ? 1.25 : .95)) * amp, up(k, 0, .2)) * (1 - up(k, .55, .95));
+      toe = (a + (fore ? 1.25 : .95)) * amp * up(k, 0, .2) * (1 - up(k, .55, .9));   // flat again before it touches down
     }
     return legT(nx + rel, y, a, toe);
   }
   function walkPose(x, g, ph, amp, face) {
     const p = stand(x, g, face);
-    p.legs.nh = stepFoot(frac(ph), x - 1, g, amp, 3.4, false);
+    p.legs.nh = stepFoot(frac(ph), x - 3.5, g, amp, 3.4, false);
     p.legs.nf = stepFoot(frac(ph + .25), x + 29.4, g, amp, 3.8, true);
-    p.legs.fh = stepFoot(frac(ph + .5), x - 3.2, g, amp, 3.4, false);
+    p.legs.fh = stepFoot(frac(ph + .5), x - 5.7, g, amp, 3.4, false);
     p.legs.ff = stepFoot(frac(ph + .75), x + 27.2, g, amp, 3.8, true);
     const c2 = Math.cos(TAU * 2 * ph);
     p.y = g + 20 + .45 * amp * c2;
@@ -856,7 +870,7 @@
       const lift = up(t, 0, .6) * (1 - up(t, 2.3, 2.8)), k = smooth(lift);
       const scr = pulse(t, .55, .7, 2.2, 2.32), w = Math.sin(TAU * HZ * t), w2 = Math.cos(TAU * HZ * t);
       p.pitch -= .03 * k; p.arch += 1.0 * k; p.stretch -= .1 * k;
-      p.hipOff = { x: 3.5 * k, y: 4 * k }; p.lift = k; p.fold = k;
+      p.hipOff = { x: 3.5 * k, y: 4 * k }; p.lift = k; p.fold = k; p.kneeFwd = smooth(up(k, .35, 1));
       p.neck.ang = lerp(1.25, 1.5, k); p.neck.len = lerp(6.6, 4.6, k);
       p.head.ang = lerp(-.05, .2, k) + .035 * scr * w;                           // tips back onto the foot, and jiggles with it
       p.y -= .25 * scr * Math.abs(w);
@@ -899,11 +913,11 @@
   Script.prototype.stretch = function (o = {}) {
     const { x, g, face } = this, dur = 3.6;
     const a = stand(x, g, face), b = stand(x - 2.5, g, face);
-    Object.assign(b, { y: g + 22.5, pitch: -.34, arch: -.9, stretch: 1.1, floor: 1 });
+    Object.assign(b, { y: g + 23.5, pitch: -.46, arch: -1, stretch: 1.12, floor: 1, reach: 1.3 });
     b.neck = { ang: .8, len: 7.6 }; b.head = { ang: .12 };
     b.tail = { base: 1.72, curve: -.1, curl: -.75, sway: .04, hz: .4 };
     b.ears = { near: -.3, far: -.22 };
-    { const sk = solve(b); b.legs.nf = legT(sk.shoulder.x + 15.5, g + 1.3, -.22, .1); b.legs.ff = legT(sk.shoulder.x + 13.5, g + 1.3, -.22, .1); }
+    { const sk = solve(b); b.legs.nf = legT(sk.shoulder.x + 18.5, g + 1.3, -.06, .05); b.legs.ff = legT(sk.shoulder.x + 16.5, g + 1.3, -.06, .05); }
     b.legs.nh = a.legs.nh; b.legs.fh = a.legs.fh;                  // the hind paws stay where they are
     return this.push({ dur, blend: .3, pose: t => {
       const k = easeInOut(up(t, .1, 1)) * (1 - easeInOut(up(t, 2.6, 3.4))), p = mix(a, b, k);

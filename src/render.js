@@ -32,7 +32,7 @@ const CONE = '<svg class="cone" viewBox="0 0 32 32" aria-hidden="true"><path d="
 // style.css). The head rises from behind the photo; the paws and the speech bubble sit in front of it. While it is up,
 // a click sends it back down, and then the whole cat (STRAY) jumps out. Both cats are the ink-painted calico of
 // assets/cat.js, which site.js loads and draws into the empty .pk-head drawing and the .strays layer.
-const PEEK = '<span class="peek" aria-hidden="true"><svg class="pk-head" viewBox="0 0 100 86"></svg>'
+const PEEK = '<span class="peek" aria-hidden="true"><span class="pk-win"><svg class="pk-head" viewBox="0 0 100 86"></svg></span>'
   + '<svg class="pk-paws" viewBox="0 0 100 22"><g fill="#fdfaf3" stroke="var(--cat-line,#2b2622)" stroke-width="2.2">'
   + '<rect x="19" y="2" width="23" height="17" rx="8.5"/><rect x="58" y="2" width="23" height="17" rx="8.5"/></g>'
   + '<path d="M26.5 12.5v5M34.5 12.5v5M65.5 12.5v5M73.5 12.5v5" stroke="var(--cat-line,#2b2622)" stroke-width="1.4" stroke-linecap="round"/></svg>'

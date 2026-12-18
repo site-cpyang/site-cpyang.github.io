@@ -304,9 +304,9 @@
       if (busy || !peeking()) return;
       busy = true;
       pic.classList.add('away');                       // the peeking cat ducks
-      loadRig().then(stray).catch(() => {}).finally(() => {
+      loadRig().then(stray).catch(e => console.error(e)).finally(() => {
         strays.hidden = true;
-        strays.classList.remove('talk');
+        strays.classList.remove('talk', 'up');
         strays.querySelectorAll('.pk-heart').forEach(el => el.remove());
         const svg = strays.querySelector('svg');
         svg.getAnimations().forEach(a => a.cancel());
@@ -361,7 +361,9 @@
       }
       if (walkMax > C + 10) {
         Object.assign(m, { gRule, gG: gRule, D: Math.min(walkMax, Math.max(C + 20, clear + REAR + 4)) });
-        m.G = Math.min(seatMax, m.D);
+        m.G = Math.max(m.D, seatMax - 26);                // it sits out towards the right end of the rule,
+        const hob = document.querySelector('.nav a[href*="hobbies"]'), hb = hob && hob.getBoundingClientRect();
+        if (hb && hb.width && hb.bottom < r.top - 100) m.G = Math.min(seatMax, Math.max(m.D, X(hb.left + hb.width / 2 + sx) - 14));   // right under Hobbies in the bar (14: hip to the middle of a sitting cat)
         const li = document.querySelector('.hero .contact a[href*="linkedin."]');
         if (li) {
           const q = document.createRange();
@@ -372,21 +374,58 @@
             m.nose = { x: L + 1, y: Y((b.top + b.bottom) / 2 + sy) };
             m.S = L + 41;
             m.D = Math.min(walkMax, Math.max(m.D, L + 78));
-            m.G = Math.min(seatMax, L + 70);
             if (m.S < C - 10) m.D = m.S;               // the link is back the way it came: it turns and leaps straight to it
           }
         }
       }
     }
+    // The second line, the top border of the section under the hero: clicked, the cat comes down to sit at its right end,
+    // then walks to its left end; both seats face left, into the page. On the way down it stops on a ledge of the
+    // birds' watermark (P), and on the way back up to the photo on a chip of the circuit's (Q).
+    const sec = document.querySelector('.hero ~ .sec');
+    if (sec) {
+      const r = sec.getBoundingClientRect(), g2 = Y(r.top + sy);
+      m.g2 = g2; m.R2 = X(r.right + sx) - 16; m.L2 = X(r.left + sx) + SIT_FWD + 6;
+      if (m.L2 > m.R2 - 20) m.L2 = m.R2 - 20;
+      m.P = perch(true, m.gG, g2, s, sx, sy, m.roof - TALL - 6);
+      m.Q = perch(false, Y(photo.bottom + sy), g2, s, sx, sy);
+    }
     return m;
+  }
+  // A ledge on a watermark for the cat to stand on, between two lines (rig units) if it can, else higher up as far as
+  // \`top\`, with the whole cat on screen: on the
+  // right, flat stretches of the birds' artwork (tile coordinates of the middle of the paws and the ground; the tile is
+  // 420 x 2000, at the right edge, repeated from 90px down); on the left, the tops of the circuit's two chips (its tile is
+  // 420 x 1400, at the left edge). Each margin shows as much of its tile as fits, fading out towards the text. Facing right on the right, left on the left, the paws are 13.2 units
+  // ahead of the hip, the nose 48.
+  const LEDGES_R = [[323, 299], [335, 298], [358, 295], [95, 1040], [322, 1240], [98, 1293]], LEDGES_L = [[150, 445, 66], [118, 1020, 56]];
+  function perch(right, gHi, gLo, s, sx, sy, top = gHi - 25) {
+    const cs = getComputedStyle(document.body, right ? '::after' : '::before');
+    if (cs.display === 'none') return null;
+    const w = parseFloat(cs.width), body = document.body.getBoundingClientRect(), vw = document.documentElement.clientWidth;
+    const tile = right ? 2000 : 1400, x0 = right ? body.right + sx - 420 : body.left + sx, edge = right ? body.right + sx : body.left + sx;
+    let best = null;
+    for (const [tx, ty, cw] of right ? LEDGES_R : LEDGES_L) {
+      const px = x0 + tx;
+      if (Math.abs(edge - px) + (cw || 40) / 2 > w * .85) continue;   // faded out, near the text
+      if (right ? px + 34.8 * s > sx + vw - 4 : px - 34.8 * s < sx + 4) continue;
+      for (let n = 0; n < 8; n++) {
+        const g = -(90 + ty + n * tile) / s;
+        if (g > top || g < gLo + 25) continue;         // above the lower line, and clear of the sticky bar
+        const score = (g > gHi - 25 ? 1000 : 0) + Math.abs(g - (gHi + gLo) / 2);   // best between the two lines
+        if (!best || score < best.score) best = { x: px / s + (right ? -13.2 : 13.2), g, score };
+      }
+    }
+    return best;
   }
 
   async function stray(R) {
     let m = measure();
     if (!m) return;
     const svg = strays.querySelector('svg'), say = strays.querySelector('.pk-say');
-    const fit = () => {                                // the layer reaches below the cat, for the leap off the page
-      const w = strays.clientWidth || document.documentElement.clientWidth, h = Math.ceil(Math.max(m.bottom, -m.gG * m.s) + 80 * m.s);
+    const fit = () => {                                // the layer reaches below the lowest place the cat goes
+      const low = Math.min(m.gG, m.g2 ?? m.gG, m.P ? m.P.g : 0, m.Q ? m.Q.g : 0);
+      const w = strays.clientWidth || document.documentElement.clientWidth, h = Math.ceil(Math.max(m.bottom, -low * m.s) + 80 * m.s);
       strays.style.height = h + 'px';
       svg.setAttribute('width', w); svg.setAttribute('height', h);
       svg.setAttribute('viewBox', `0 0 ${(w / m.s).toFixed(2)} ${(h / m.s).toFixed(2)}`);
@@ -403,41 +442,50 @@
     };
     const talk = (w, p = pose) => { words = w; if (w) { say.textContent = w; if (p) place(p); } strays.classList.toggle('talk', !!w); };
     strays.hidden = false;
+    // Its seats, in turn: the end of the rule under the contact links, then the right and left ends of the second line
+    const seats = () => [{ x: m.G, g: m.gG, face: 1 }].concat(m.g2 != null ? [{ x: m.R2, g: m.g2, face: -1 }, { x: m.L2, g: m.g2, face: -1 }] : []);
+    const clicked = () => new Promise(r => cat.root.addEventListener('click', r, { once: true }));
 
     // Reduced motion: still pictures that fade in and out
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const seat = R.sit(m.G, m.gG, 1);
+      const fade = (a, b, ms) => svg.animate([{ opacity: a }, { opacity: b }], { duration: ms, fill: 'forwards' }).finished;
       cat.draw(R.stand((m.B + m.C) / 2, m.gName, 1), 0);
       await svg.animate([{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 1, offset: .85 }, { opacity: 0 }], { duration: 1800, fill: 'forwards' }).finished;
-      cat.draw(seat, 0);
-      await svg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, fill: 'forwards' }).finished;
-      const purring = new R.Script(m.G, m.gG, 1).pet(3).clips[0].pose(1.5);
       cat.root.classList.add('idle');
-      cat.root.addEventListener('pointerenter', () => { cat.draw(purring, 0); talk('prrr', purring); });
-      cat.root.addEventListener('pointerleave', () => { cat.draw(seat, 0); talk(''); });
-      await new Promise(done => cat.root.addEventListener('click', done, { once: true }));
-      talk('');
-      await svg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }).finished;
+      for (let i = 0; ; i++) {
+        const st = seats()[i];
+        if (!st) break;
+        const seat = R.sit(st.x, st.g, st.face), purring = new R.Script(st.x, st.g, st.face).pet(3).clips[0].pose(1.5);
+        const on = () => { cat.draw(purring, 0); talk('prrr', purring); }, off = () => { cat.draw(seat, 0); talk(''); };
+        cat.draw(seat, 0);
+        await fade(0, 1, 400);
+        cat.root.addEventListener('pointerenter', on);
+        cat.root.addEventListener('pointerleave', off);
+        await clicked();
+        cat.root.removeEventListener('pointerenter', on);
+        cat.root.removeEventListener('pointerleave', off);
+        talk('');
+        await fade(1, 0, 300);
+      }
       return;
     }
 
     // The frame loop
     const P = player(R);
-    let last = performance.now(), raf = 0, done = false;
+    let last = performance.now(), raf = 0, done = false, isUp = false;
     const frame = now => {
       const dt = Math.min(.05, (now - last) / 1000);
       last = now;
       P.step(dt);
       pose = P.pose();
-      if (tailRoom < 1 && pose.y > m.gName + 10) Object.assign(pose.tail, tailLow);   // up at the name, jumps included
+      // over the name it is drawn above the sticky bar, so the bar does not clip its tail (and only there: elsewhere it
+      // must stay behind the photo)
+      const up = pose.y > m.gName + 10 && pose.x > m.B - 20;
+      if (up !== isUp) strays.classList.toggle('up', isUp = up);
       cat.draw(pose, dt);
       if (words) place(pose);
       if (!done) raf = requestAnimationFrame(frame);
     };
-    // On the name, right under the sticky bar, an upright tail would go up under the bar: it carries it out behind
-    // instead, as low as it must (its root is 28 units up, the tail 27.5 long and 3.5 thick)
-    const tailRoom = (m.roof - m.gName - 36) / 27.5;
-    const tailLow = { base: Math.PI - Math.asin(Math.max(.05, Math.min(1, tailRoom))), curve: -.02, curl: 0, sway: .04 };
     // jumps stay under the sticky bar: the arc's height above the higher end, at most
     const arc = (g0, g1, want) => Math.max(1, Math.min(want, m.roof - TALL - Math.max(g0 + 23, g1 + 21.5)));
     const go = f => P.play(take(f));
@@ -468,9 +516,9 @@
     if (S.face < 0) await go(() => S.turn());
     await go(() => S.sitDown());
 
-    // It sits there grooming until it is clicked: a pause, then something new each time. Petting it makes it shut its
+    // At each seat it grooms until it is clicked: a pause, then something new each time. Petting it makes it shut its
     // eyes, lift its chin into the hand and purr (with hearts); it starts nothing new while petted.
-    let gone = false, petted = false, purring = false, queued = false, endPet = () => {}, petDone = null;
+    let stop = 0, gone = false, petted = false, purring = false, queued = false, endPet = () => {}, petDone = null;
     const kind = (clips, k) => { clips.forEach(c => (c.kind = k)); return clips; };
     const heart = () => {
       const el = document.createElement('i'), sk = R.solve(pose), end = () => el.remove();
@@ -533,34 +581,63 @@
         if (gone || !n) return;
         m = n;
         fit();
-        S = new R.Script(m.G, m.gG, 1);
+        const st = seats()[Math.min(stop, seats().length - 1)];
+        S = new R.Script(st.x, st.g, st.face);
         S.posture = 'sit';
         cat.reset();
         P.play(take(() => S.idle(1)), true, 0);
       });
     };
-    cat.root.classList.add('idle');
-    cat.root.addEventListener('pointerenter', enter);
-    cat.root.addEventListener('pointerleave', leave);
-    addEventListener('resize', resize);
-    const grooming = groom();
-    await new Promise(r => cat.root.addEventListener('click', r, { once: true }));
-    gone = true;
-    removeEventListener('resize', resize);
-    cat.root.removeEventListener('pointerenter', enter);
-    cat.root.removeEventListener('pointerleave', leave);
-    cat.root.classList.remove('idle');
-    petted = false;
-    endPet();
-    talk('');
-    // Up on its feet, and a leap off the right edge of the page
-    const standing = S.posture === 'stand';
-    const off = take(() => {
-      if (!standing) S.standUp();
-      S.idle(.15);
-      S.leapOff((scrollX + document.documentElement.clientWidth) / m.s + 90, m.gG - 50, { arc: arc(m.gG, m.gG, 8) });
-    });
-    await Promise.all([P.play(off, true, .3), grooming]);
+    // Sits and grooms till clicked; resolves with the grooming loop, which ends once the next move cuts in
+    const sitTight = async () => {
+      gone = false;
+      cat.root.classList.add('idle');
+      cat.root.addEventListener('pointerenter', enter);
+      cat.root.addEventListener('pointerleave', leave);
+      addEventListener('resize', resize);
+      const grooming = groom();
+      await clicked();
+      gone = true;
+      removeEventListener('resize', resize);
+      cat.root.removeEventListener('pointerenter', enter);
+      cat.root.removeEventListener('pointerleave', leave);
+      cat.root.classList.remove('idle');
+      petted = false;
+      endPet();
+      talk('');
+      return grooming;
+    };
+    const move = async f => {                          // up on its feet, then the moves f pushes, cutting the grooming
+      const grooming = await sitTight();
+      const standing = S.posture === 'stand';
+      await Promise.all([P.play(take(() => { if (!standing) S.standUp(); S.idle(.15); f(); }), true, .3), grooming]);
+    };
+    const hop = (x, g, want) => {                      // a jump, turning first if it faces away
+      if (Math.sign(x - S.x) === -S.face && Math.abs(x - S.x) > 2) { S.turn(); S.idle(.12); }
+      S.jump(x, g, { arc: arc(S.g, g, Math.max(want, Math.abs(x - S.x) * .28)) });   // a long leap goes high, for a natural time in the air
+    };
+    const settle = face => { if (S.face !== face) { S.idle(.15); S.turn(); } S.sitDown(); };
+
+    if (m.g2 != null) {
+      // First click: onto the birds' watermark, and off it down to the right end of the second line
+      await move(() => {
+        if (m.P) { hop(m.P.x, m.P.g, 8); S.idle(.5); }
+        m.R2 = Math.max(m.L2 + 20, Math.min(m.R2, S.x - 34));   // a jump needs some way to go across, not straight down
+        hop(m.R2 + 4, m.g2, 6);
+        settle(-1);
+      });
+      stop = 1;
+      // Second: along the line to its left end
+      await move(() => { S.walk(m.L2 + 4, { speed: 56 }); settle(-1); });
+      stop = 2;
+      // Third: onto the circuit's watermark, and up, back behind the photo
+      await move(() => {
+        if (m.Q) { hop(m.Q.x, m.Q.g, 8); S.idle(.5); }
+        hop(m.A, m.gA, 9);
+      });
+    } else {                                           // (no second line: a leap off the right edge of the page)
+      await move(() => S.leapOff((scrollX + document.documentElement.clientWidth) / m.s + 90, m.gG - 50, { arc: arc(m.gG, m.gG, 8) }));
+    }
     done = true;
     cancelAnimationFrame(raf);
   }

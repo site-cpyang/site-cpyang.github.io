@@ -2,7 +2,7 @@
 // assets/wm-flourish.svg. They are used as CSS masks (see "Watermarks" in assets/style.css), so only their shapes
 // matter; the colour comes from the page. Each is one tile that repeats down the page: nothing crosses its top or
 // bottom edge. The circuit (420 x 1400) hugs the left edge. On the right are two calligraphic birds the site's owner
-// supplied, with their flourishes (src/wm/; 420 x 2000, scaled to the margin's width).
+// supplied, with their flourishes (src/wm/; 420 x 2000, at the right edge like the circuit at the left).
 import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';

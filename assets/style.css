@@ -49,8 +49,8 @@ body::before,body::after{content:"";position:absolute;top:0;bottom:0;z-index:-1;
   -webkit-mask-repeat:repeat-y,no-repeat;mask-repeat:repeat-y,no-repeat;-webkit-mask-size:420px 1400px,100% 100%;mask-size:420px 1400px,100% 100%;
   -webkit-mask-composite:source-in;mask-composite:intersect}
 body::before{left:0;-webkit-mask-image:url(wm-circuit.svg),linear-gradient(to right,#000 45%,transparent);mask-image:url(wm-circuit.svg),linear-gradient(to right,#000 45%,transparent);-webkit-mask-position:left 90px,0 0;mask-position:left 90px,0 0}
-body::after{right:0;-webkit-mask-image:url(wm-flourish.svg),linear-gradient(to left,#000 70%,transparent);mask-image:url(wm-flourish.svg),linear-gradient(to left,#000 70%,transparent);-webkit-mask-position:right 90px,0 0;mask-position:right 90px,0 0;
-  -webkit-mask-size:100% auto,100% 100%;mask-size:100% auto,100% 100%}   /* the birds scale with the margin, so they are never cut off */
+body::after{right:0;-webkit-mask-image:url(wm-flourish.svg),linear-gradient(to left,#000 45%,transparent);mask-image:url(wm-flourish.svg),linear-gradient(to left,#000 45%,transparent);-webkit-mask-position:right 90px,0 0;mask-position:right 90px,0 0;
+  -webkit-mask-size:420px 2000px,100% 100%;mask-size:420px 2000px,100% 100%}   /* like the circuit: full size at the edge, fading towards the text */
 @media (max-width:1179px),print{body::before,body::after{display:none}}
 
 /* Without JavaScript: no animation, filters or toggles; everything they would reveal is shown */
@@ -63,13 +63,15 @@ html:not(.js) .drawer,html:not(.js) #older{display:block !important}
 .bar .wrap{display:flex;align-items:center;gap:16px;height:60px}
 /* Yale shield and wordmark at the left; the wordmark is a mask so it can take the theme's colour */
 .uni{display:flex;align-items:center;gap:7px;flex:none;text-decoration:none}
-.uni img{width:27px;height:28px}
-.uni .wm{width:46px;height:20px;background:var(--yale);-webkit-mask:url(logos/yale-wordmark.svg) center/contain no-repeat;mask:url(logos/yale-wordmark.svg) center/contain no-repeat}
-.home{font:400 21px/1 var(--gothic);color:var(--ink);text-decoration:none;white-space:nowrap;border-left:1px solid var(--line);padding:4px 0 4px 16px;transition:opacity .2s,visibility .2s}
+.uni img{width:32px;height:33px}
+.uni .wm{width:55px;height:24px;background:var(--yale);-webkit-mask:url(logos/yale-wordmark.svg) center/contain no-repeat;mask:url(logos/yale-wordmark.svg) center/contain no-repeat}
+.home{font:400 26px/1 var(--gothic);color:var(--ink);text-decoration:none;white-space:nowrap;border-left:1px solid var(--line);padding:4px 0 4px 16px;transition:opacity .2s,visibility .2s}
 .home.off{opacity:0;visibility:hidden;pointer-events:none}
 .nav{display:flex;margin-left:auto;overflow-x:auto;scrollbar-width:none}
-.nav a{flex:none;font:400 18.5px/1 var(--gothic);color:var(--muted);text-decoration:none;padding:13px 10px}
+.nav a{flex:none;font:400 24px/1 var(--gothic);color:var(--muted);text-decoration:none;padding:13px 10px}
 .nav a:hover{color:var(--ink)}
+@media (max-width:1100px){.nav a{font-size:20px;padding:13px 7px}}
+@media (max-width:900px){.nav a{font-size:18px;padding:13px 5px}}   /* tablets: the links still fit beside Yale and the name */
 .nav a[aria-current=page]{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
 .theme{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:none;display:grid;place-items:center;cursor:pointer;color:var(--ink)}
 .theme:hover{border-color:var(--muted)}
@@ -260,7 +262,7 @@ ul.pts b{font-weight:600;color:var(--ink)}
   .bar .wrap{flex-wrap:wrap;height:auto;padding-top:8px;gap:0 12px}
   .home.off{opacity:1;visibility:visible;pointer-events:auto}
   .nav{order:3;width:100%;margin:0;flex-wrap:wrap;column-gap:18px}
-  .nav a{padding:11px 0;font-size:18px}
+  .nav a{padding:11px 0;font-size:21px}
   .theme{margin-left:auto}
   .m2{grid-template-columns:minmax(0,1fr)}
   .lab{padding:0 0 14px}
@@ -295,19 +297,26 @@ ul.pts b{font-weight:600;color:var(--ink)}
    up it can be clicked (site.js): .away sends it back down, and then the whole cat (.stray, below) jumps out. */
 .peek{position:absolute;left:10%;top:0;width:38%;aspect-ratio:100/86;pointer-events:none}
 .peek svg{position:absolute;left:0;top:0;display:block;width:100%;height:auto;overflow:visible}
-.pk-head{z-index:0;opacity:0;transform:translateY(4%);transition:transform .35s cubic-bezier(.55,0,.75,.25),opacity 0s .35s}
+.pk-head{z-index:0;opacity:0;transition:top .35s cubic-bezier(.55,0,.75,.25),opacity 0s .35s}
 .pk-paws{z-index:2;opacity:0;transform:translateY(-60%);transition:opacity .15s,transform .2s ease-in}
 .pk-hi{position:absolute;z-index:2;left:88%;top:-84%;padding:1px 9px 3px;font:400 17px/1.2 var(--gothic);color:var(--ink);background:var(--chip);border:1px solid var(--chip-line);border-radius:10px;white-space:nowrap;opacity:0;transform:translateY(6px) scale(.8);transform-origin:0 100%;transition:opacity .15s,transform .15s}
 .pk-hi::after{content:"";position:absolute;left:7px;bottom:-5px;width:8px;height:8px;background:inherit;border:solid var(--chip-line);border-width:0 1px 1px 0;transform:rotate(45deg)}
-.pic:hover .pk-head{opacity:1;transform:translateY(-82%);pointer-events:auto;cursor:pointer;transition:transform .9s cubic-bezier(.2,.8,.25,1.04) 1.5s,opacity 0s 1.5s}
+.pic:hover .pk-head{opacity:1;pointer-events:auto;cursor:pointer;transition:top .9s cubic-bezier(.2,.8,.25,1.04) 1.5s,opacity 0s 1.5s}
 .pic:hover .pk-paws{opacity:1;transform:translateY(-25%);transition:opacity .3s 1.95s,transform .5s cubic-bezier(.25,.8,.3,1.12) 1.95s}
 .pic:hover .pk-hi{opacity:1;transform:none;transition:opacity .25s 2.35s,transform .45s cubic-bezier(.3,1.4,.5,1) 2.35s}
-.pic.away .peek .pk-head{opacity:0;transform:translateY(4%);pointer-events:none;transition:transform .26s cubic-bezier(.55,0,.8,.3),opacity 0s .26s}
+.pic.away .peek .pk-head{opacity:0;pointer-events:none;transition:top .26s cubic-bezier(.55,0,.8,.3),opacity 0s .26s}
 .pic.away .peek .pk-paws{opacity:0;transform:translateY(-60%);transition:opacity .12s,transform .14s ease-in}
 .pic.away .peek .pk-hi{opacity:0;transition:opacity .1s}
-.peek .pk-head{overflow:hidden}             /* the head and the top of the chest; the rest of the cat is cut off */
+/* The head's box is a window on a whole sitting cat: the cat is drawn uncut, and .pk-win, which spans the photo's width but
+   stops at its top edge, hides whatever is below that edge, as if it sat behind the photo. */
+.pk-win{position:absolute;z-index:0;left:-26.316%;width:263.16%;bottom:100%;height:400%;overflow:hidden;pointer-events:none}   /* the photo's width (.peek is 38% of it, 10% in) */
+/* It rises by \`top\`, not a transform: the cat is redrawn every frame, and a composited transform showed it in blurry
+   low-resolution tiles while it moved. The window is four heads tall, so 1% of it is 4% of the head. */
+.peek .pk-win .pk-head{left:10%;top:101%;width:38%}
+.pic:hover .pk-win .pk-head{top:79.5%}
+.pic.away .peek .pk-win .pk-head{top:101%}
 @media (prefers-reduced-motion:reduce){   /* no movement: the cat fades in and out already up, and keeps still */
-  .pk-head,.pic:hover .pk-head,.pic.away .peek .pk-head{transform:translateY(-82%)}
+  .peek .pk-win .pk-head,.pic:hover .pk-win .pk-head,.pic.away .peek .pk-win .pk-head{top:79.5%}
   .pk-head,.pic.away .peek .pk-head{transition:opacity .2s}
   .pic:hover .pk-head{transition:opacity .3s 1.5s}
   .pk-paws,.pic:hover .pk-paws,.pic.away .peek .pk-paws{transform:translateY(-25%)}
@@ -320,6 +329,7 @@ ul.pts b{font-weight:600;color:var(--ink)}
    cat is drawn by assets/cat.js). The layer is as wide as the window and clips the cat at its edge; it stacks over the
    text but under the photo, so the cat starts out of sight. Only the cat itself answers the pointer, once it sits. */
 .strays{position:absolute;left:0;top:0;z-index:0;width:100%;overflow:hidden;pointer-events:none}
+.strays.up{z-index:11}             /* walking along the name, its tail stands up over the sticky bar (site.js) */
 .strays svg{position:absolute;left:0;top:0;display:block;overflow:visible}
 .strays .kitty.idle{pointer-events:auto;cursor:pointer}
 .pk-say{position:absolute;left:0;top:0;translate:-30% -100%;padding:0 8px 2px;font:400 15px/1.25 var(--gothic);color:var(--ink);background:var(--chip);border:1px solid var(--chip-line);border-radius:9px;white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(4px) scale(.8);transform-origin:30% 100%;transition:opacity .15s,transform .15s}
